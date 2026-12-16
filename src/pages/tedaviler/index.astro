@@ -1,0 +1,62 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../config/site';
+const all = (await getCollection('tedaviler')).sort((a, b) => a.data.order - b.data.order);
+const groups = [
+  { key: 'ayak', title: 'Ayak ve ayak bileği', items: all.filter((e) => e.data.group === 'ayak') },
+  { key: 'diger', title: 'Diğer ortopedik alanlar', items: all.filter((e) => e.data.group === 'diger') },
+];
+---
+<Base title="Tedaviler" description="Ayak ve ayak bileği sorunları ile diğer ortopedik alanlarda şikayetler, tanı ve tedavi seçenekleri hakkında genel bilgiler.">
+  <section class="section phead">
+    <div class="wrap">
+      <span class="eyebrow" data-reveal>Tedaviler</span>
+      <h1 data-split>Şikayetler ve <em>tedavi seçenekleri</em></h1>
+      <p class="lead" data-reveal>Sık karşılaşılan sorunlar hakkında genel bilgiler. Size uygun tedavi, ancak muayene ve gerekli tetkiklerden sonra birlikte belirlenir.</p>
+      {site.showPlaceholders && <p data-reveal><span class="ph">Listelenecek tedaviler hekimle teyit edilecek</span></p>}
+    </div>
+  </section>
+  {groups.map((g) => (
+    <section class="section tight grp">
+      <div class="wrap">
+        <h2 class="gt" data-reveal>{g.title} <sup>{g.items.length}</sup></h2>
+        <ul class="tlist">
+          {g.items.map((t, i) => (
+            <li data-reveal style={`--d:${i % 4}`}>
+              <a href={`/tedaviler/${t.id}/`}>
+                <span class="reg">{t.data.region}</span>
+                <span class="ttl">{t.data.title}{t.data.plain && <small>{t.data.plain}</small>}</span>
+                <span class="sym">{t.data.symptom}</span>
+                <span class="go"><Icon name="arrow" /></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+</Base>
+
+<style>
+  .phead { padding-top: clamp(150px, 16vw, 210px); padding-bottom: clamp(32px, 4vw, 56px); }
+  .phead h1 { margin: 20px 0 24px; max-width: 16ch; }
+  .gt { font-size: clamp(26px, 2.6vw, 36px); margin-bottom: 20px; }
+  .gt sup { font: 600 14px var(--f-body); color: var(--acc-ink); vertical-align: super; }
+  .tlist { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .tlist li { border-bottom: 1px solid var(--line); }
+  .tlist a { display: grid; grid-template-columns: 140px minmax(0, 1.1fr) minmax(0, 1fr) 52px; gap: 24px; align-items: center; padding: 28px 12px; text-decoration: none; position: relative; isolation: isolate; transition: padding 0.5s var(--ease); }
+  .tlist a::before { content: ''; position: absolute; inset: 0; background: #fff; border-radius: 16px; z-index: -1; transform: scaleY(0.6); opacity: 0; transition: 0.5s var(--ease); }
+  .tlist a:hover { padding-inline: 24px; }
+  .tlist a:hover::before { transform: none; opacity: 1; }
+  .reg { font: 700 12px var(--f-body); letter-spacing: 0.12em; text-transform: uppercase; color: var(--acc-ink); }
+  .ttl { font: 400 clamp(22px, 2.2vw, 30px)/1.15 var(--f-display); letter-spacing: -0.02em; }
+  .ttl small { display: block; font: 500 14.5px/1.4 var(--f-body); color: var(--mute); margin-top: 6px; letter-spacing: 0; }
+  .sym { color: var(--mute); font-size: 16px; }
+  .go { width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; transition: 0.5s var(--ease); }
+  .go :global(svg) { width: 20px; transform: rotate(-45deg); transition: transform 0.5s var(--ease); }
+  .tlist a:hover .go { background: var(--acc); border-color: var(--acc); color: #fff; }
+  .tlist a:hover .go :global(svg) { transform: none; }
+  @media (max-width: 860px) { .tlist a { grid-template-columns: 1fr 44px; gap: 8px 16px; } .reg { grid-column: 1 / -1; } .sym { grid-column: 1; } .go { grid-row: 2 / span 2; grid-column: 2; width: 44px; height: 44px; } }
+</style>

@@ -1,0 +1,340 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Ph from '../components/Ph.astro';
+import FootExplorer from '../components/FootExplorer.astro';
+import Walker from '../components/Walker.astro';
+import Faq from '../components/Faq.astro';
+import Contact from '../components/Contact.astro';
+import { site } from '../config/site';
+import { steps } from '../data/home';
+import labSalon from '../assets/lab/lab-salon.jpg';
+import pedo from '../assets/lab/pedobarografi.jpg';
+import emg from '../assets/lab/emg.jpg';
+
+const d = site.doctor;
+const all = await getCollection('tedaviler');
+const foot = all.filter((e) => e.data.group === 'ayak').sort((a, b) => a.data.order - b.data.order);
+const others = all.filter((e) => e.data.group === 'diger').sort((a, b) => a.data.order - b.data.order);
+const marquee = foot.map((f) => f.data.title);
+---
+<Base overDark>
+  <!-- ============ HERO ============ -->
+  <section class="hero dark">
+    <div class="bg" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i><span class="gridlines"></span><span class="grain"></span></div>
+    <div class="wrap hero-in">
+      <div class="copy">
+        <span class="eyebrow" data-reveal>{d.specialty} · {d.city}</span>
+        <h1 data-split>Ayak ve ayak bileği sorunlarında <em>adım adım</em> birlikte.</h1>
+        <p class="who" data-reveal style="--d:4"><b>{d.name}</b><span>{d.focus}, {d.institution}</span></p>
+        <p class="lead" data-reveal style="--d:5">Ağrı, şekil bozukluğu ya da bir yaralanma… Muayeneden sonra size uygun tedavi seçenekleri birlikte değerlendirilir. Çoğu sorunda önce ameliyatsız yöntemler denenir.</p>
+        <div class="btns" data-reveal style="--d:6">
+          <a class="btn primary" href="#randevu">Randevu bilgisi <Icon name="arrow" /></a>
+          <a class="btn ghost" href="#sikayetler">Şikayetinizi bulun</a>
+        </div>
+      </div>
+      <div class="portrait-wrap" data-reveal="scale" style="--d:3">
+        <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
+          <defs><path id="circ" d="M100 100m-86 0a86 86 0 1 1 172 0a86 86 0 1 1-172 0" /></defs>
+          <text><textPath href="#circ">AYAK VE AYAK BİLEĞİ CERRAHİSİ ✳ YÜRÜME ANALİZİ ✳ ORTOPEDİ VE TRAVMATOLOJİ ✳</textPath></text>
+        </svg>
+        <div class="portrait">
+          {/* Hekim fotoğrafı geldiğinde buraya <Image src={foto} alt="..." /> ekleyin */}
+          <svg class="sil" viewBox="0 0 200 240" aria-hidden="true"><circle cx="100" cy="88" r="40" /><path d="M24 240c4-60 36-96 76-96s72 36 76 96z" /></svg>
+          {site.showPlaceholders && !d.hasPhoto && <span class="ph">Hekim fotoğrafı (dikey, sade arka plan)</span>}
+        </div>
+        <a class="chip c1" href="/laboratuvar/"><span class="dot"></span><span><small>Kurucusu olduğu</small>Yürüme analizi laboratuvarı</span><Icon name="arrow" /></a>
+        <div class="chip c2"><Icon name="hosp" /><span><small>{d.city}</small>Turgut Özal Tıp Merkezi</span></div>
+      </div>
+    </div>
+    <a class="scroll-cue" href="#sikayetler" aria-label="Aşağı kaydır"><span></span></a>
+  </section>
+
+  <!-- ============ MARQUEE ============ -->
+  <div class="marquee" aria-hidden="true">
+    <div class="track">
+      {[0, 1].map(() => <div class="row">{marquee.map((m) => <span>{m}<i>✳</i></span>)}</div>)}
+    </div>
+  </div>
+
+  <!-- ============ ŞİKAYETLER ============ -->
+  <section id="sikayetler" class="section">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow" data-reveal>Şikayetler</span>
+          <h2 data-split>Ağrınız <em>nerede?</em></h2>
+        </div>
+        <div data-reveal>
+          <p class="lead">Ayak ve ayak bileğinde sık karşılaşılan sorunlardan bazıları. Çizimdeki noktalara ya da listedeki başlıklara dokunarak kısa bilgi alabilirsiniz.</p>
+          {site.showPlaceholders && <p style="margin-top:12px"><span class="ph">Listelenecek tedaviler hekimle teyit edilecek</span></p>}
+        </div>
+      </div>
+      <FootExplorer />
+      <div class="center" data-reveal><a class="btn ghost" href="/tedaviler/">Tüm tedaviler <Icon name="arrow" /></a></div>
+    </div>
+  </section>
+
+  <!-- ============ SÜREÇ ============ -->
+  <section class="section white process">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow" data-reveal>Tedavi süreci</span>
+          <h2 data-split>İlk muayeneden <em>iyileşmeye</em></h2>
+        </div>
+        <p class="lead" data-reveal>Sizi neler bekliyor? Her hastada süreç, muayene bulgularına göre kişiye özel planlanır.</p>
+      </div>
+      <ol class="steps" data-reveal="fade" data-steps>
+        <span class="line" aria-hidden="true"><i></i></span>
+        {steps.map((s, i) => (
+          <li style={`--d:${i}`}>
+            <span class="num">{String(i + 1).padStart(2, '0')}</span>
+            <Icon name={s.icon} tile />
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ LABORATUVAR ============ -->
+  <section class="section dark lab">
+    <div class="wrap">
+      <div class="lab-grid">
+        <div class="screen" data-reveal="scale">
+          <Walker />
+          <span class="hud tl"><i></i>Yürüme analizi</span>
+          <span class="hud br">Temsili görüntü</span>
+        </div>
+        <div class="lab-copy">
+          <span class="eyebrow" data-reveal>Laboratuvar</span>
+          <h2 data-split>Yürüyüşünüz de <em>muayenenin</em> bir parçası.</h2>
+          <p class="lead" data-reveal>Bazı hastalarda yürüyüş, özel kameralar ve ölçüm platformlarıyla kaydedilir. Böylece tedavi, yürürken ortaya çıkan sorunlar da göz önünde bulundurularak planlanabilir.</p>
+          <ul class="ticks">
+            <li data-reveal style="--d:1">Ağrısız ve iğnesiz bir değerlendirmedir.</li>
+            <li data-reveal style="--d:2">Hekiminizin yönlendirmesiyle yapılır.</li>
+            <li data-reveal style="--d:3">Doktor, hemşire, fizyoterapist ve mühendislerden oluşan bir ekip çalışır.</li>
+          </ul>
+          <div data-reveal style="--d:4"><a class="btn primary" href="/laboratuvar/">Laboratuvarı tanıyın <Icon name="arrow" /></a></div>
+        </div>
+      </div>
+      <div class="strip">
+        <figure data-reveal style="--d:0"><Image src={labSalon} alt="Yürüme analizi salonu" widths={[480, 800]} sizes="(max-width: 760px) 90vw, 33vw" /></figure>
+        <figure data-reveal style="--d:1"><Image src={pedo} alt="Basınç ve denge analizi platformu" widths={[480, 800]} sizes="(max-width: 760px) 90vw, 33vw" /></figure>
+        <figure data-reveal style="--d:2"><Image src={emg} alt="Kablosuz kas ölçüm sensörleri" widths={[480, 800]} sizes="(max-width: 760px) 90vw, 33vw" /></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DİĞER ALANLAR ============ -->
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow" data-reveal>Diğer alanlar</span>
+          <h2 data-split>Ayak cerrahisinin <em>yanı sıra</em></h2>
+        </div>
+        <div data-reveal>
+          <p class="lead">Hekimin çalıştığı diğer ortopedik alanlar.</p>
+          {site.showPlaceholders && <p style="margin-top:12px"><span class="ph">Bu alanlar hekimle teyit edilecek</span></p>}
+        </div>
+      </div>
+      <div class="others">
+        {others.map((o, i) => (
+          <a class="card lift other" href={`/tedaviler/${o.id}/`} data-reveal style={`--d:${i}`}>
+            <Icon name={o.data.icon ?? 'care'} tile />
+            <h3>{o.data.title}</h3>
+            <p class="mute">{o.data.summary}</p>
+            <span class="go"><Icon name="arrow" /></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HAKKINDA ============ -->
+  <section id="hakkinda" class="section paper2">
+    <div class="wrap about">
+      <div>
+        <span class="eyebrow" data-reveal>Hakkında</span>
+        <h2 data-split style="margin-top:18px">{d.name}</h2>
+        <p class="statement" data-reveal>{d.institution} {d.specialty} alanında görev yapmaktadır. Klinik çalışmalarının ağırlığını <em>ayak ve ayak bileği cerrahisi</em> oluşturur.</p>
+        <p class="mute" data-reveal>El ve el bileği cerrahisi, travma ve replantasyon konularında da çalışmaları bulunmaktadır. Kurucusu olduğu yürüme ve hareket analizi laboratuvarında, ayak ve yürüme sorunlarının ölçüme dayalı değerlendirilmesi üzerine çalışmaktadır.</p>
+        <div class="btns" data-reveal>
+          <a class="btn ghost sm" href={d.avesis} target="_blank" rel="noopener"><Icon name="book" /> Yayınlar (AVESİS)</a>
+          <a class="btn ghost sm" href={d.orcid} target="_blank" rel="noopener"><Icon name="globe" /> ORCID</a>
+        </div>
+      </div>
+      <div>
+        <ol class="tl" data-reveal>
+          <li><span class="yr">2006–2012</span><div><b>Tıp eğitimi</b><span>Atatürk Üniversitesi Tıp Fakültesi</span></div></li>
+          <li><span class="yr">2013–2018</span><div><b>Ortopedi ve travmatoloji uzmanlığı</b><span>İnönü Üniversitesi · Uzmanlık tezi: el bileği artroskopisi</span></div></li>
+          {(d.associateProfessorship || site.showPlaceholders) && (
+            <li><span class="yr">{d.associateProfessorship ? d.associateProfessorship.split(',')[0] : <span class="ph">Yıl</span>}</span><div><b>Doçentlik</b><span><Ph value={d.associateProfessorship} label="Doçentlik yılı ve alanı" /></span></div></li>
+          )}
+          <li><span class="yr">Bugün</span><div><b>Öğretim üyesi</b><span>{d.institution}</span></div></li>
+        </ol>
+        <dl class="facts" data-reveal>
+          <div><dt>Yabancı dil</dt><dd>{d.languages}</dd></div>
+          <div><dt>Üyelikler</dt><dd><Ph value={d.memberships} label="Bilimsel dernek üyelikleri" /></dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SSS ============ -->
+  <section id="sss" class="section">
+    <div class="wrap faq-wrap">
+      <div>
+        <span class="eyebrow" data-reveal>Sık sorulan sorular</span>
+        <h2 data-split style="margin-top:18px">Muayene öncesi <em>merak edilenler</em></h2>
+      </div>
+      <Faq />
+    </div>
+  </section>
+
+  <Contact />
+</Base>
+
+<style>
+  /* ---------- hero ---------- */
+  .hero { position: relative; min-height: 100svh; display: flex; align-items: center; padding: 140px 0 120px; overflow: hidden; isolation: isolate; }
+  .bg { position: absolute; inset: 0; z-index: -1; }
+  .bg i { position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.55; animation: drift 22s ease-in-out infinite alternate; }
+  .o1 { width: 46vw; height: 46vw; background: #ff5a3c; right: -8vw; top: -10vw; opacity: 0.32 !important; }
+  .o2 { width: 40vw; height: 40vw; background: #2a5bd7; left: -14vw; bottom: -18vw; animation-delay: -8s !important; opacity: 0.4 !important; }
+  .o3 { width: 22vw; height: 22vw; background: #4fd1a5; left: 40vw; top: 50%; opacity: 0.12 !important; animation-delay: -14s !important; }
+  @keyframes drift { to { transform: translate(6vw, 4vw) scale(1.15); } }
+  .gridlines { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px); background-size: 72px 72px; mask-image: radial-gradient(ellipse 70% 60% at 60% 40%, #000, transparent); }
+  .grain { position: absolute; inset: 0; opacity: 0.18; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .hero-in { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 96px); align-items: center; }
+  .hero h1 { margin: 24px 0 28px; color: #fff; }
+  .who { display: flex; flex-direction: column; gap: 2px; margin-bottom: 18px; padding-left: 16px; border-left: 2px solid var(--acc); }
+  .who b { font: 500 22px/1.2 var(--f-display); color: #fff; }
+  .who span { color: var(--on-dark-mute); font-size: 15.5px; }
+  .hero .lead { margin-bottom: 32px; }
+  .portrait-wrap { position: relative; width: min(100%, 440px); margin-left: auto; aspect-ratio: 4 / 5; }
+  .ring { position: absolute; width: 46%; right: -14%; top: -10%; z-index: 2; animation: spin 26s linear infinite; }
+  .ring text { font: 700 11.6px var(--f-body); letter-spacing: 0.21em; fill: rgba(255, 255, 255, 0.75); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .portrait { position: absolute; inset: 0; border-radius: 999px 999px 32px 32px; overflow: hidden; background: linear-gradient(170deg, #2b446b, #142540 70%); border: 1px solid rgba(255, 255, 255, 0.12); display: grid; place-items: end center; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.6); }
+  .portrait::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 55%, rgba(10, 20, 36, 0.65)); }
+  .sil { width: 78%; fill: rgba(255, 255, 255, 0.09); }
+  .portrait .ph { position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%); z-index: 1; text-align: center; width: max-content; max-width: 80%; }
+  .chip { position: absolute; z-index: 3; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 18px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.18); backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5); color: #fff; text-decoration: none; font-weight: 700; font-size: 14.5px; line-height: 1.25; box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.5); animation: float 7s ease-in-out infinite; }
+  .chip small { display: block; font-weight: 500; font-size: 12px; color: var(--on-dark-mute); }
+  .chip :global(svg) { width: 20px; height: 20px; flex: none; }
+  .c1 { left: -18%; bottom: 16%; }
+  .c1:hover { background: rgba(255, 255, 255, 0.18); }
+  .c2 { right: -8%; bottom: -4%; animation-delay: -3.5s; }
+  .c2 :global(svg) { color: var(--acc); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 4px rgba(79, 209, 165, 0.25); flex: none; }
+  @keyframes float { 50% { transform: translateY(-10px); } }
+  .scroll-cue { position: absolute; left: 50%; bottom: 32px; width: 26px; height: 42px; margin-left: -13px; border: 1.5px solid rgba(255, 255, 255, 0.35); border-radius: 20px; }
+  .scroll-cue span { position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; background: #fff; border-radius: 2px; animation: cue 1.8s var(--ease) infinite; }
+  @keyframes cue { 60% { transform: translateY(14px); opacity: 0; } 100% { opacity: 0; } }
+  @media (max-width: 900px) {
+    .hero { padding-top: 120px; min-height: 0; }
+    .hero-in { grid-template-columns: 1fr; }
+    .portrait-wrap { margin: 20px auto 0; width: min(78%, 360px); }
+    .c1 { left: -12%; } .c2 { right: -10%; }
+    .scroll-cue { display: none; }
+  }
+
+  /* ---------- marquee ---------- */
+  .marquee { background: var(--acc); color: var(--navy); overflow: hidden; padding: 22px 0; transform: rotate(-1.2deg) scale(1.02); margin-top: -18px; position: relative; z-index: 2; }
+  .track { display: flex; width: max-content; animation: mq 40s linear infinite; }
+  .row { display: flex; }
+  .row span { font: italic 300 clamp(24px, 3vw, 40px)/1 var(--f-display); white-space: nowrap; padding-right: 32px; display: inline-flex; align-items: center; gap: 32px; }
+  .row i { font-style: normal; font-size: 0.7em; }
+  @keyframes mq { to { transform: translateX(-50%); } }
+
+  .center { text-align: center; margin-top: 48px; }
+
+  /* ---------- process ---------- */
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; position: relative; }
+  .steps .line { position: absolute; left: 0; right: 0; top: 23px; height: 2px; background: var(--line); }
+  .steps .line i { position: absolute; inset: 0; background: var(--acc); transform-origin: left; transform: scaleX(0); transition: transform 2s var(--ease) 0.2s; }
+  .steps.in .line i { transform: scaleX(1); }
+  .steps li { position: relative; padding-top: 0; }
+  .num { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #fff; border: 2px solid var(--line); font: 500 16px/1 var(--f-display); position: relative; z-index: 1; margin-bottom: 28px; transition: background 0.5s, border-color 0.5s, color 0.5s; transition-delay: calc(var(--d) * 0.35s + 0.3s); }
+  .steps.in .num { background: var(--acc); border-color: var(--acc); color: #fff; }
+  .steps li > :global(.ico) { display: none; }
+  .steps h3 { margin-bottom: 8px; }
+  .steps p { color: var(--mute); font-size: 16px; }
+  @media (max-width: 960px) {
+    .steps { grid-template-columns: 1fr; gap: 0; }
+    .steps .line { left: 23px; right: auto; width: 2px; top: 0; bottom: 0; height: auto; }
+    .steps .line i { transform: scaleY(0); transform-origin: top; }
+    .steps.in .line i { transform: scaleY(1); }
+    .steps li { display: grid; grid-template-columns: 48px 1fr; column-gap: 20px; padding-bottom: 28px; }
+    .num { grid-row: span 2; margin: 0; }
+  }
+
+  /* ---------- lab ---------- */
+  .lab { overflow: hidden; }
+  .lab-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 96px); align-items: center; }
+  .screen { position: relative; aspect-ratio: 1 / 1; border-radius: var(--r-lg); background: radial-gradient(ellipse at 50% 85%, #1e3456, #0d1a2e 70%); border: 1px solid rgba(255, 255, 255, 0.08); overflow: hidden; }
+  .screen :global(canvas) { position: absolute; inset: 0; }
+  .hud { position: absolute; font: 600 11.5px/1 var(--f-body); letter-spacing: 0.16em; text-transform: uppercase; color: var(--on-dark-mute); display: inline-flex; align-items: center; gap: 8px; }
+  .hud.tl { top: 20px; left: 22px; } .hud.br { bottom: 20px; right: 22px; }
+  .hud i { width: 8px; height: 8px; border-radius: 50%; background: var(--acc); animation: blink 1.4s infinite; }
+  @keyframes blink { 50% { opacity: 0.2; } }
+  .lab-copy h2 { margin: 18px 0 24px; }
+  .ticks { list-style: none; padding: 0; margin: 28px 0 36px; }
+  .ticks li { position: relative; padding: 14px 0 14px 36px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+  .ticks li::before { content: ''; position: absolute; left: 0; top: 17px; width: 20px; height: 20px; border-radius: 50%; background: rgba(79, 209, 165, 0.16) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234fd1a5' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12l4 4 8-8'/%3E%3C/svg%3E") center / 12px no-repeat; }
+  .strip { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 16px; margin-top: clamp(56px, 7vw, 96px); }
+  .strip figure { margin: 0; border-radius: var(--r-md); overflow: hidden; height: clamp(200px, 22vw, 320px); }
+  .strip :global(img) { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.05) brightness(0.85); transition: filter 0.8s var(--ease), transform 1.2s var(--ease); }
+  .strip figure:hover :global(img) { filter: none; transform: scale(1.05); }
+  @media (max-width: 900px) { .lab-grid { grid-template-columns: 1fr; } .strip { grid-template-columns: 1fr 1fr; } .strip figure:first-child { grid-column: 1 / -1; } }
+
+  /* ---------- others ---------- */
+  .others { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .other { text-decoration: none; display: flex; flex-direction: column; gap: 14px; padding-bottom: 72px; min-height: 280px; }
+  .other h3 { font-size: 26px; font-weight: 400; margin-top: 18px; }
+  .other p { margin: 0; }
+  .go { position: absolute; right: 24px; bottom: 24px; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; transition: 0.5s var(--ease); }
+  .go :global(svg) { width: 18px; height: 18px; transform: rotate(-45deg); transition: transform 0.5s var(--ease); }
+  .other:hover .go { background: var(--acc); border-color: var(--acc); color: #fff; }
+  .other:hover .go :global(svg) { transform: none; }
+  @media (max-width: 860px) { .others { grid-template-columns: 1fr; } .other { min-height: 0; } }
+
+  /* ---------- about ---------- */
+  .about { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(40px, 7vw, 120px); }
+  .statement { font: 300 clamp(22px, 2.2vw, 30px)/1.35 var(--f-display); letter-spacing: -0.015em; margin: 28px 0 20px; }
+  .statement em { color: var(--acc-ink); }
+  .about .btns { margin-top: 28px; }
+  .tl { list-style: none; margin: 0 0 32px; padding: 0; position: relative; }
+  .tl::before { content: ''; position: absolute; left: 7px; top: 10px; bottom: 10px; width: 2px; background: linear-gradient(var(--acc), rgba(255, 90, 60, 0.1)); }
+  .tl li { position: relative; padding: 0 0 28px 40px; display: grid; gap: 4px; }
+  .tl li::before { content: ''; position: absolute; left: 0; top: 6px; width: 16px; height: 16px; border-radius: 50%; background: var(--paper-2); border: 3px solid var(--acc); }
+  .tl .yr { font: 600 13px/1 var(--f-body); letter-spacing: 0.08em; color: var(--acc-ink); }
+  .tl b { display: block; font: 500 21px/1.3 var(--f-display); }
+  .tl span span { color: var(--mute); }
+  .tl li div > span { color: var(--mute); }
+  .facts { display: grid; gap: 0; margin: 0; border-top: 1px solid var(--line); }
+  .facts div { display: grid; grid-template-columns: 140px 1fr; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .facts dt { font-weight: 700; font-size: 14px; color: var(--mute); }
+  .facts dd { margin: 0; }
+  @media (max-width: 900px) { .about { grid-template-columns: 1fr; } }
+
+  /* ---------- faq ---------- */
+  .faq-wrap { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 96px); }
+  @media (max-width: 900px) { .faq-wrap { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  import { onLoad } from '../scripts/onload';
+  onLoad(() => {
+    const s = document.querySelector('[data-steps]');
+    if (!s) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { s.classList.add('in'); io.disconnect(); } }, { threshold: 0.3 });
+    io.observe(s);
+  });
+</script>

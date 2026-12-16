@@ -1,0 +1,7 @@
+---
+import { icons } from '../data/icons';
+interface Props { name: string; tile?: boolean; class?: string }
+const { name, tile = false, class: cls = '' } = Astro.props;
+const svg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] ?? ''}</svg>`;
+---
+{tile ? <span class:list={['ico', cls]} set:html={svg} /> : <Fragment set:html={svg} />}

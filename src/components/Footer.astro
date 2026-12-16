@@ -1,0 +1,50 @@
+---
+import { site } from '../config/site';
+const d = site.doctor;
+const year = new Date().getFullYear();
+---
+<footer class="ftr dark">
+  <div class="wrap">
+    <div class="top">
+      <p class="big">Ayak ve ayak bileği sağlığınız için <em>bir muayene</em> ile başlayın.</p>
+      <a class="btn primary" href="/#randevu">Randevu bilgisi</a>
+    </div>
+    <div class="cols">
+      <div>
+        <b class="name">{d.name}</b>
+        <p>{d.specialty}<br />{d.institution}, {d.city}</p>
+      </div>
+      <nav aria-label="Alt menü">
+        <a href="/tedaviler/">Tedaviler</a>
+        <a href="/laboratuvar/">Yürüme analizi laboratuvarı</a>
+        <a href="/#hakkinda">Hakkında</a>
+        <a href="/#iletisim">İletişim</a>
+      </nav>
+      <nav aria-label="Akademik bağlantılar">
+        <a href={d.avesis} target="_blank" rel="noopener">AVESİS</a>
+        <a href={d.orcid} target="_blank" rel="noopener">ORCID</a>
+      </nav>
+    </div>
+    <div class="legal">
+      <p>Bu sitedeki bilgiler genel bilgilendirme amaçlıdır; muayene, tanı ve tedavinin yerine geçmez. Acil durumlarda 112'yi arayın.</p>
+      <p>© {year} {d.name}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .ftr { padding-block: clamp(72px, 9vw, 128px) 40px; position: relative; overflow: hidden; }
+  .ftr::before { content: ''; position: absolute; width: 900px; height: 900px; right: -300px; top: -420px; background: radial-gradient(closest-side, rgba(255, 90, 60, 0.22), transparent); pointer-events: none; }
+  .top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 32px; padding-bottom: clamp(48px, 6vw, 80px); border-bottom: 1px solid rgba(255, 255, 255, 0.1); position: relative; }
+  .big { font: 300 clamp(34px, 5vw, 68px)/1.05 var(--f-display); letter-spacing: -0.03em; max-width: 18ch; margin: 0; }
+  .big em { color: var(--acc); }
+  .cols { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 32px; padding-block: 48px; }
+  .name { font: 500 22px/1.2 var(--f-display); display: block; margin-bottom: 10px; }
+  .cols p { color: var(--on-dark-mute); margin: 0; }
+  .cols nav { display: flex; flex-direction: column; gap: 10px; }
+  .cols nav a { color: var(--on-dark); text-decoration: none; font-weight: 600; width: fit-content; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.4s var(--ease); }
+  .cols nav a:hover { background-size: 100% 1px; }
+  .legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; color: var(--on-dark-mute); font-size: 14px; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 28px; }
+  .legal p { margin: 0; max-width: 70ch; }
+  @media (max-width: 760px) { .cols { grid-template-columns: 1fr 1fr; } .cols > div { grid-column: 1 / -1; } }
+</style>

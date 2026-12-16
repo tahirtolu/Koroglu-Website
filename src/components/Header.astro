@@ -1,0 +1,105 @@
+---
+import { site } from '../config/site';
+import Icon from './Icon.astro';
+interface Props { overDark?: boolean }
+const { overDark = false } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const links = [
+  { href: '/tedaviler/', label: 'Tedaviler', match: '/tedaviler' },
+  { href: '/laboratuvar/', label: 'Yürüme analizi', match: '/laboratuvar' },
+  { href: '/#hakkinda', label: 'Hakkında' },
+  { href: '/#sss', label: 'Sorular' },
+  { href: '/#iletisim', label: 'İletişim' },
+];
+---
+<header class:list={['hdr', { 'over-dark': overDark }]} data-hdr>
+  <div class="hdr-in">
+    <a class="brand" href="/" aria-label="Ana sayfa">
+      <svg class="mark" viewBox="20 26 86 274" aria-hidden="true"><use href="#sole" /><use href="#toes" /></svg>
+      <span><b>{site.doctor.name}</b><small>{site.doctor.specialty}</small></span>
+    </a>
+    <nav class="nav" aria-label="Ana menü">
+      {links.map((l) => (
+        <a href={l.href} aria-current={l.match && path.startsWith(l.match) ? 'page' : undefined}>{l.label}</a>
+      ))}
+    </nav>
+    <a class="btn primary sm hdr-cta" href="/#randevu">Randevu <Icon name="arrow" /></a>
+    <button class="burger" type="button" aria-label="Menüyü aç" aria-expanded="false" aria-controls="mnav" data-burger><span></span><span></span></button>
+  </div>
+  <div class="mnav" id="mnav" data-mnav>
+    <nav aria-label="Mobil menü">
+      <a href="/">Ana sayfa</a>
+      {links.map((l) => <a href={l.href}>{l.label}</a>)}
+    </nav>
+    <a class="btn primary" href="/#randevu">Randevu bilgisi <Icon name="arrow" /></a>
+  </div>
+</header>
+
+<style>
+  .hdr { position: fixed; inset: 0 0 auto; z-index: 50; padding: 14px var(--pad-x); color: var(--text); pointer-events: none; transition: transform 0.5s var(--ease); }
+  .hdr.over-dark:not(.scrolled):not(.open) { color: #fff; }
+  .hdr.hide:not(.open) { transform: translateY(-120%); }
+  .hdr-in {
+    pointer-events: auto;
+    max-width: 1320px; margin: 0 auto; display: flex; align-items: center; gap: 28px;
+    padding: 10px 10px 10px 20px; border-radius: 999px;
+    border: 1px solid transparent;
+    transition: background 0.5s var(--ease), border-color 0.5s, box-shadow 0.5s, backdrop-filter 0.5s;
+  }
+  .hdr.scrolled .hdr-in, .hdr.open .hdr-in { background: rgba(246, 243, 238, 0.82); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4); border-color: var(--line); box-shadow: 0 8px 30px -12px rgba(10, 20, 36, 0.2); }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; margin-right: auto; }
+  .mark { width: 18px; height: 46px; fill: var(--acc); flex: none; }
+  .brand b { display: block; font: 600 17px/1.15 var(--f-display); letter-spacing: -0.01em; }
+  .brand small { display: block; font-size: 12.5px; opacity: 0.7; margin-top: 2px; }
+  .nav { display: flex; gap: 4px; }
+  .nav a { position: relative; text-decoration: none; font-weight: 600; font-size: 15px; padding: 10px 14px; border-radius: 999px; transition: background 0.3s; }
+  .nav a:hover { background: rgba(127, 127, 127, 0.12); }
+  .nav a[aria-current]::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--acc); }
+  .burger { display: none; width: 48px; height: 48px; border-radius: 50%; border: 0; background: rgba(127, 127, 127, 0.14); color: inherit; position: relative; cursor: pointer; }
+  .burger span { position: absolute; left: 15px; right: 15px; height: 2px; background: currentColor; border-radius: 2px; transition: transform 0.4s var(--ease); }
+  .burger span:first-child { top: 20px; } .burger span:last-child { top: 27px; }
+  .open .burger span:first-child { transform: translateY(3.5px) rotate(45deg); }
+  .open .burger span:last-child { transform: translateY(-3.5px) rotate(-45deg); }
+  .mnav { pointer-events: auto; display: none; }
+  @media (max-width: 1080px) {
+    .nav, .hdr-cta { display: none; }
+    .burger { display: block; }
+    .mnav { display: block; position: fixed; inset: 0; z-index: -1; background: var(--paper); padding: 120px var(--pad-x) 40px; clip-path: circle(0% at calc(100% - 50px) 50px); transition: clip-path 0.7s var(--ease); visibility: hidden; }
+    .open .mnav { clip-path: circle(150% at calc(100% - 50px) 50px); visibility: visible; }
+    .mnav nav { display: flex; flex-direction: column; margin-bottom: 32px; }
+    .mnav nav a { font: 400 clamp(32px, 8vw, 44px)/1.25 var(--f-display); text-decoration: none; padding: 6px 0; border-bottom: 1px solid var(--line); letter-spacing: -0.02em; }
+  }
+</style>
+
+<script>
+  import { onLoad } from '../scripts/onload';
+  function initHeader() {
+    const hdr = document.querySelector<HTMLElement>('[data-hdr]');
+    const burger = document.querySelector<HTMLButtonElement>('[data-burger]');
+    if (!hdr || !burger) return;
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      hdr.classList.toggle('scrolled', y > 24);
+      hdr.classList.toggle('hide', y > 400 && y > last + 4);
+      if (y < last - 4) hdr.classList.remove('hide');
+      last = y;
+    };
+    onScroll();
+    const w = window as any;
+    if (w.__hdrScroll) window.removeEventListener('scroll', w.__hdrScroll);
+    w.__hdrScroll = onScroll;
+    window.addEventListener('scroll', onScroll, { passive: true });
+    const setOpen = (open: boolean) => {
+      hdr.classList.toggle('open', open);
+      burger.setAttribute('aria-expanded', String(open));
+      burger.setAttribute('aria-label', open ? 'Menüyü kapat' : 'Menüyü aç');
+      document.body.style.overflow = open ? 'hidden' : '';
+    };
+    burger.addEventListener('click', () => setOpen(!hdr.classList.contains('open')));
+    hdr.querySelectorAll('.mnav a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+    burger.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+    setOpen(false);
+  }
+  onLoad(initHeader);
+</script>

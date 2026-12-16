@@ -1,0 +1,134 @@
+---
+import { getCollection } from 'astro:content';
+import Icon from './Icon.astro';
+const items = (await getCollection('tedaviler', (e) => e.data.group === 'ayak')).sort((a, b) => a.data.order - b.data.order);
+const first = items[0];
+---
+<div class="fx" data-fx>
+  <div class="stage" data-reveal="scale">
+    <div class="views">
+      <figure class="view top">
+        <svg viewBox="14 20 102 284" role="group" aria-label="Ayağın üstten görünümü">
+          <defs>
+            <linearGradient id="fxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22385c" /><stop offset="1" stop-color="#16263f" /></linearGradient>
+          </defs>
+          <use href="#sole" fill="url(#fxg)" stroke="rgba(255,255,255,.18)" stroke-width="1" />
+          <use href="#toes" fill="url(#fxg)" stroke="rgba(255,255,255,.18)" stroke-width="1" />
+          <path class="bn" d="M38 70L46 172M60 58L58 172M76 60L70 174M89 66L80 178M99 76L88 182M50 200C56 230 66 250 62 270" />
+          {items.filter((i) => i.data.view === 'top').map((i) => (
+            <g class="hs" data-id={i.id} tabindex="-1">
+              <circle class="ring" cx={i.data.spot![0]} cy={i.data.spot![1]} r="15" />
+              <circle class="core" cx={i.data.spot![0]} cy={i.data.spot![1]} r="5.5" />
+            </g>
+          ))}
+        </svg>
+        <figcaption>Üstten</figcaption>
+      </figure>
+      <figure class="view side">
+        <svg viewBox="10 -4 190 140" role="group" aria-label="Ayağın yandan görünümü">
+          <use href="#side" fill="url(#fxg)" stroke="rgba(255,255,255,.18)" stroke-width="1" />
+          <path class="bn" d="M64 82C92 92 130 100 172 112M50 96C60 100 70 100 80 94" />
+          {items.filter((i) => i.data.view === 'side').map((i) => (
+            <g class="hs" data-id={i.id}>
+              <circle class="ring" cx={i.data.spot![0]} cy={i.data.spot![1]} r="11" />
+              <circle class="core" cx={i.data.spot![0]} cy={i.data.spot![1]} r="4" />
+            </g>
+          ))}
+        </svg>
+        <figcaption>Yandan</figcaption>
+      </figure>
+    </div>
+    <div class="detail" aria-live="polite">
+      {items.map((i) => (
+        <article class="dcard" data-card={i.id} hidden={i.id !== first.id}>
+          <span class="reg">{i.data.region}</span>
+          <h3>{i.data.title}</h3>
+          {i.data.plain && <p class="plain">{i.data.plain}</p>}
+          <p class="sym"><b>Şikayet:</b> {i.data.symptom}</p>
+          <p class="sum">{i.data.summary}</p>
+          <a class="more" href={`/tedaviler/${i.id}/`}>Ayrıntılı bilgi <Icon name="arrow" /></a>
+        </article>
+      ))}
+    </div>
+  </div>
+  <ol class="list" role="list">
+    {items.map((i, n) => (
+      <li data-reveal style={`--d:${n}`}>
+        <button type="button" data-id={i.id} aria-pressed={i.id === first.id ? 'true' : 'false'}>
+          <span class="n">{String(n + 1).padStart(2, '0')}</span>
+          <span class="t"><b>{i.data.title}</b><small>{i.data.region}</small></span>
+          <Icon name="arrow" />
+        </button>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .fx { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 48px); align-items: start; }
+  .stage { position: sticky; top: 100px; background: var(--navy); color: var(--on-dark); border-radius: var(--r-lg); padding: clamp(20px, 3vw, 40px); overflow: hidden; isolation: isolate; }
+  .stage::before { content: ''; position: absolute; inset: -40% -20% auto auto; width: 70%; aspect-ratio: 1; background: radial-gradient(closest-side, rgba(255, 90, 60, 0.25), transparent); z-index: -1; }
+  .stage::after { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px); background-size: 32px 32px; z-index: -1; mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%); }
+  .views { display: grid; grid-template-columns: 0.42fr 1fr; gap: 16px; align-items: end; }
+  .view { margin: 0; text-align: center; }
+  .view svg { width: 100%; height: auto; overflow: visible; }
+  .view.top svg { max-height: 360px; margin-inline: auto; }
+  figcaption { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--on-dark-mute); margin-top: 10px; }
+  .bn { fill: none; stroke: rgba(255, 255, 255, 0.14); stroke-width: 2; stroke-linecap: round; }
+  .hs { cursor: pointer; }
+  .hs .ring { fill: rgba(255, 90, 60, 0.18); stroke: var(--acc); stroke-width: 1; transform-box: fill-box; transform-origin: center; animation: pulse 2.4s var(--ease) infinite; }
+  .hs .core { fill: #fff; transition: fill 0.3s, r 0.3s; }
+  .hs:hover .core, .hs.on .core { fill: var(--acc); }
+  .hs.on .ring { fill: rgba(255, 90, 60, 0.45); animation-duration: 1.4s; }
+  @keyframes pulse { 0% { transform: scale(0.6); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
+  .detail { margin-top: 28px; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 24px; min-height: 230px; }
+  .dcard { animation: rise 0.6s var(--ease); }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+  .reg { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--acc); margin-bottom: 10px; }
+  .dcard h3 { font-size: clamp(28px, 3vw, 40px); font-weight: 400; }
+  .plain { color: var(--on-dark-mute); margin: 6px 0 16px; font-size: 16px; }
+  .sym { margin: 0 0 8px; }
+  .sym b { color: #fff; }
+  .sum { color: var(--on-dark-mute); margin-bottom: 18px; }
+  .more { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: #fff; text-decoration: none; border-bottom: 1.5px solid var(--acc); padding-bottom: 3px; }
+  .more :global(svg) { width: 16px; height: 16px; transition: transform 0.4s var(--ease); }
+  .more:hover :global(svg) { transform: translateX(4px); }
+  .list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .list li { border-bottom: 1px solid var(--line); }
+  .list button { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 44px 1fr 24px; align-items: center; gap: 12px; padding: 18px 8px; cursor: pointer; position: relative; border-radius: 12px; transition: background 0.3s, padding 0.4s var(--ease); }
+  .list button:hover, .list button[aria-pressed='true'] { background: #fff; padding-left: 18px; }
+  .list .n { font: 400 15px/1 var(--f-display); color: var(--mute); font-variant-numeric: tabular-nums; }
+  .list b { display: block; font: 500 clamp(18px, 1.5vw, 21px)/1.25 var(--f-display); letter-spacing: -0.01em; }
+  .list small { color: var(--mute); font-size: 13.5px; }
+  .list button > :global(svg) { width: 20px; height: 20px; color: var(--acc-ink); opacity: 0; transform: translateX(-8px); transition: 0.4s var(--ease); }
+  .list button:hover > :global(svg), .list button[aria-pressed='true'] > :global(svg) { opacity: 1; transform: none; }
+  .list button[aria-pressed='true'] .n { color: var(--acc-ink); }
+  .list button:focus-visible { outline: 3px solid var(--sky); }
+  @media (max-width: 960px) {
+    .fx { grid-template-columns: 1fr; }
+    .stage { position: relative; top: 0; }
+    .detail { min-height: 0; }
+  }
+</style>
+
+<script>
+  import { onLoad } from '../scripts/onload';
+  function initFx() {
+    document.querySelectorAll<HTMLElement>('[data-fx]').forEach((root) => {
+      const select = (id: string, scroll = false) => {
+        root.querySelectorAll<HTMLElement>('[data-card]').forEach((c) => (c.hidden = c.dataset.card !== id));
+        root.querySelectorAll<SVGGElement>('.hs').forEach((h) => h.classList.toggle('on', h.dataset.id === id));
+        root.querySelectorAll<HTMLButtonElement>('.list button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
+        if (scroll && window.innerWidth <= 960) root.querySelector('.stage')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+      root.querySelectorAll<HTMLButtonElement>('.list button').forEach((b) => {
+        b.addEventListener('click', () => select(b.dataset.id!, true));
+        b.addEventListener('mouseenter', () => { if (matchMedia('(hover:hover)').matches) select(b.dataset.id!); });
+      });
+      root.querySelectorAll<SVGGElement>('.hs').forEach((h) => h.addEventListener('click', () => select(h.dataset.id!)));
+      const firstOn = root.querySelector<HTMLButtonElement>('.list button[aria-pressed="true"]');
+      if (firstOn) select(firstOn.dataset.id!);
+    });
+  }
+  onLoad(initFx);
+</script>

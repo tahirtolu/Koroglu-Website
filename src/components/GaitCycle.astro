@@ -1,0 +1,94 @@
+---
+import { phases } from '../data/lab';
+---
+<div class="gc" data-gc>
+  <div class="screen">
+    <canvas data-walker data-gait role="img" aria-label="Yürüme döngüsü boyunca hareket eden, işaretleyicilerle gösterilmiş insan figürü"></canvas>
+    <div class="hud">
+      <span class="rec"><i></i>Temsili kayıt</span>
+      <span class="pct" data-pct>%0</span>
+    </div>
+    <div class="legend"><span><i style="background:#ff5a3c"></i>Sağ bacak</span><span><i style="background:#5ab8ff"></i>Sol bacak</span></div>
+    <button class="play" type="button" data-play aria-label="Duraklat">
+      <svg viewBox="0 0 24 24" class="i-pause"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+      <svg viewBox="0 0 24 24" class="i-play"><path d="M7 4.5v15l13-7.5z"/></svg>
+    </button>
+  </div>
+  <div class="bar" role="group" aria-label="Yürüme döngüsünün evreleri">
+    {phases.map(([name, a, b], i) => (
+      <button type="button" style={`--w:${b - a};--c:${a < 62 ? '#ff5a3c' : '#5ab8ff'}`} data-ph={i} data-a={a} data-b={b} title={name} aria-label={`${name}, yüzde ${a} ile ${b} arası`}>
+        <span>{b - a >= 12 ? name : ''}</span>
+      </button>
+    ))}
+    <i class="head" data-head></i>
+  </div>
+  <div class="scale"><span>%0</span><span>Duruş fazı · yaklaşık %60</span><span>Salınım · yaklaşık %40</span><span>%100</span></div>
+  <div class="info" aria-live="polite">
+    {phases.map(([name, a, b, text], i) => (
+      <div data-info={i} hidden={i !== 0}><h3>{name} <small>%{a}–{b}</small></h3><p>{text}</p></div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .screen { position: relative; aspect-ratio: 16 / 9; background: radial-gradient(ellipse at 50% 90%, #1d3150, var(--navy) 70%); border-radius: var(--r-lg); overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.08); }
+  .screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hud { position: absolute; top: 18px; left: 20px; right: 20px; display: flex; justify-content: space-between; font: 600 12px/1 var(--f-body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--on-dark-mute); }
+  .rec { display: inline-flex; align-items: center; gap: 8px; }
+  .rec i { width: 8px; height: 8px; border-radius: 50%; background: var(--acc); animation: blink 1.4s infinite; }
+  @keyframes blink { 50% { opacity: 0.2; } }
+  .pct { font: 400 28px/1 var(--f-display); letter-spacing: -0.02em; color: #fff; font-variant-numeric: tabular-nums; }
+  .legend { position: absolute; left: 20px; bottom: 16px; display: flex; gap: 16px; font-size: 12.5px; color: var(--on-dark-mute); }
+  .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+  .play { position: absolute; right: 16px; bottom: 14px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.08); color: #fff; cursor: pointer; display: grid; place-items: center; backdrop-filter: blur(8px); }
+  .play svg { width: 18px; height: 18px; fill: currentColor; grid-area: 1 / 1; }
+  .play .i-play, .gc.paused .play .i-pause { display: none; }
+  .gc.paused .play .i-play { display: block; }
+  .bar { position: relative; display: flex; gap: 3px; margin-top: 20px; height: 54px; }
+  .bar button { flex: var(--w) 1 0; min-width: 8px; border: 0; border-radius: 8px; background: color-mix(in srgb, var(--c) 22%, transparent); color: #fff; font: 600 12.5px/1.1 var(--f-body); cursor: pointer; padding: 0 6px; transition: background 0.3s; overflow: hidden; }
+  .bar button[aria-pressed='true'] { background: var(--c); }
+  .bar button:hover { background: color-mix(in srgb, var(--c) 55%, transparent); }
+  .bar button span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .head { position: absolute; top: -6px; bottom: -6px; width: 2px; background: #fff; border-radius: 2px; left: 0; pointer-events: none; box-shadow: 0 0 12px #fff; }
+  .scale { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 12.5px; color: var(--on-dark-mute); }
+  .info { margin-top: 24px; min-height: 120px; }
+  .info h3 { font-size: 26px; font-weight: 400; margin-bottom: 8px; }
+  .info small { font: 600 14px var(--f-body); color: var(--on-dark-mute); margin-left: 8px; letter-spacing: 0; }
+  .info p { color: var(--on-dark-mute); max-width: 60ch; }
+  @media (max-width: 640px) { .scale span:nth-child(2), .scale span:nth-child(3) { display: none; } .bar button span { display: none; } }
+</style>
+
+<script>
+  import { onLoad } from '../scripts/onload';
+  import { mountWalker } from '../scripts/walker';
+  onLoad(() => {
+    document.querySelectorAll<HTMLElement>('[data-gc]').forEach((root) => {
+      const canvas = root.querySelector<HTMLCanvasElement>('canvas')!;
+      const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-ph]')];
+      const infos = [...root.querySelectorAll<HTMLElement>('[data-info]')];
+      const head = root.querySelector<HTMLElement>('[data-head]')!;
+      const pct = root.querySelector<HTMLElement>('[data-pct]')!;
+      const playBtn = root.querySelector<HTMLButtonElement>('[data-play]')!;
+      let cur = -1;
+      const setPhase = (p: number) => {
+        head.style.left = `calc(${p}% - 1px)`;
+        pct.textContent = `%${Math.floor(p)}`;
+        const i = btns.findIndex((b) => p >= +b.dataset.a! && p < +b.dataset.b!);
+        if (i !== cur && i >= 0) {
+          cur = i;
+          btns.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+          infos.forEach((n, j) => (n.hidden = j !== i));
+        }
+      };
+      const w = mountWalker(canvas, { onPhase: setPhase, speed: 0.55 });
+      const sync = () => { root.classList.toggle('paused', !w.playing); playBtn.setAttribute('aria-label', w.playing ? 'Duraklat' : 'Oynat'); };
+      sync();
+      playBtn.addEventListener('click', () => { w.playing ? w.pause() : w.play(); sync(); });
+      btns.forEach((b) => b.addEventListener('click', () => {
+        w.pause(); sync();
+        w.seek((+b.dataset.a! + +b.dataset.b!) / 2);
+      }));
+      setPhase(0);
+    });
+  });
+</script>

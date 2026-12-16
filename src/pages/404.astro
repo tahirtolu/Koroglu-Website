@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+---
+<Base title="Sayfa bulunamadı" overDark>
+  <section class="nf dark">
+    <div class="wrap">
+      <span class="eyebrow">404</span>
+      <h1>Bu sayfa <em>bulunamadı.</em></h1>
+      <p class="lead">Aradığınız sayfa taşınmış ya da kaldırılmış olabilir.</p>
+      <div class="btns"><a class="btn primary" href="/">Ana sayfa <Icon name="arrow" /></a><a class="btn ghost" href="/tedaviler/">Tedaviler</a></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf { min-height: 90svh; display: flex; align-items: center; padding: 160px 0 100px; }
+  .nf h1 { margin: 20px 0 24px; color: #fff; }
+  .nf .lead { margin-bottom: 32px; }
+</style>

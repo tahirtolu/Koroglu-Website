@@ -1,0 +1,11 @@
+---
+/**
+ * Teyit bekleyen bilgi. `value` doluysa değeri, boşsa sarı yer tutucuyu gösterir.
+ * `note` verilirse değerin yanına "teyit edilecek" notu eklenir (yalnızca taslak modunda).
+ */
+import { site } from '../config/site';
+interface Props { value?: string; label: string; confirmed?: boolean }
+const { value = '', label, confirmed = true } = Astro.props;
+const show = site.showPlaceholders;
+---
+{value ? <Fragment>{value}{show && !confirmed && <Fragment> <span class="ph">{label}</span></Fragment>}</Fragment> : show ? <span class="ph">{label}</span> : null}

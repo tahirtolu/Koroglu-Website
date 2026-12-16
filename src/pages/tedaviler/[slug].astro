@@ -1,0 +1,136 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../config/site';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('tedaviler')).sort((a, b) => a.data.order - b.data.order);
+  return all.map((entry, i) => ({ params: { slug: entry.id }, props: { entry, next: all[(i + 1) % all.length], related: all.filter((e) => e.data.group === entry.data.group && e.id !== entry.id).slice(0, 3) } }));
+}
+const { entry, next, related } = Astro.props;
+const { Content, headings } = await render(entry);
+const t = entry.data;
+---
+<Base title={t.title} description={`${t.title}: ${t.symptom} ${t.summary}`} overDark>
+  <article>
+    <header class="thead">
+      <div class="wrap th-in">
+        <div>
+          <a class="crumb" href="/tedaviler/" data-reveal><Icon name="back" /> Tüm tedaviler</a>
+          <span class="eyebrow" data-reveal>{t.region}</span>
+          <h1 data-split>{t.title}</h1>
+          {t.plain && <p class="plain" data-reveal>{t.plain}</p>}
+        </div>
+        <div class="art" data-reveal="scale">
+          {t.view === 'top' && t.spot && (
+            <svg viewBox="14 20 102 284" aria-hidden="true" class="top"><use href="#sole" class="ft" /><use href="#toes" class="ft" /><circle class="halo" cx={t.spot[0]} cy={t.spot[1]} r="24" /><circle class="hot" cx={t.spot[0]} cy={t.spot[1]} r="7" /></svg>
+          )}
+          {t.view === 'side' && t.spot && (
+            <svg viewBox="10 -4 190 140" aria-hidden="true"><use href="#side" class="ft" /><circle class="halo" cx={t.spot[0]} cy={t.spot[1]} r="22" /><circle class="hot" cx={t.spot[0]} cy={t.spot[1]} r="6" /></svg>
+          )}
+          {!t.view && <span class="bigico"><Icon name={t.icon ?? 'care'} /></span>}
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap body">
+      <aside class="side">
+        <div class="glance" data-reveal>
+          <h2>Kısaca</h2>
+          <dl>
+            <dt>Şikayet</dt><dd>{t.symptom}</dd>
+            <dt>Yaklaşım</dt><dd>{t.summary}</dd>
+          </dl>
+        </div>
+        {headings.filter((h) => h.depth === 2).length > 2 && (
+          <nav class="toc" aria-label="Sayfa içeriği" data-reveal>
+            {headings.filter((h) => h.depth === 2).map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}
+          </nav>
+        )}
+      </aside>
+      <div>
+        <div class="prose" data-reveal><Content /></div>
+        <div class="note" data-reveal>
+          <Icon name="alert" />
+          <p>Bu sayfa genel bilgilendirme amaçlıdır. Tanı ve tedavi kararı, muayene ve tetkiklerden sonra hekiminizle birlikte verilir.</p>
+        </div>
+        {site.showPlaceholders && <p><span class="ph">Metin hekimle teyit edilecek</span></p>}
+        <div class="btns" style="margin-top:28px">
+          <a class="btn primary" href="/#randevu">Randevu bilgisi <Icon name="arrow" /></a>
+          <a class="btn ghost" href="/#sss">Sık sorulan sorular</a>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <section class="section tight more">
+    <div class="wrap">
+      <h2 class="mt" data-reveal>Benzer konular</h2>
+      <div class="rel">
+        {related.map((r, i) => (
+          <a class="card lift" href={`/tedaviler/${r.id}/`} data-reveal style={`--d:${i}`}>
+            <span class="eyebrow">{r.data.region}</span>
+            <h3>{r.data.title}</h3>
+            <p class="mute">{r.data.symptom}</p>
+          </a>
+        ))}
+      </div>
+      <a class="next" href={`/tedaviler/${next.id}/`} data-reveal>
+        <span>Sonraki</span>
+        <b>{next.data.title}</b>
+        <Icon name="arrow" />
+      </a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .thead { background: var(--navy); color: var(--on-dark); padding: clamp(140px, 15vw, 190px) 0 clamp(48px, 6vw, 80px); position: relative; overflow: hidden; isolation: isolate; }
+  .thead::before { content: ''; position: absolute; width: 900px; aspect-ratio: 1; right: -300px; top: -400px; background: radial-gradient(closest-side, rgba(255, 90, 60, 0.3), transparent); z-index: -1; }
+  .th-in { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 40px; align-items: end; }
+  .crumb { display: inline-flex; align-items: center; gap: 8px; color: var(--on-dark-mute); text-decoration: none; font-weight: 600; margin-bottom: 32px; }
+  .crumb :global(svg) { width: 16px; }
+  .crumb:hover { color: #fff; }
+  .thead .eyebrow { display: flex; }
+  .thead h1 { margin: 18px 0 16px; color: #fff; font-size: clamp(42px, 6vw, 84px); }
+  .plain { font: italic 300 clamp(20px, 2vw, 28px)/1.3 var(--f-display); color: var(--acc); margin: 0; }
+  .art { display: grid; place-items: center; }
+  .art svg { width: 100%; max-height: 300px; overflow: visible; }
+  .art svg.top { max-height: 340px; }
+  .ft { fill: #1c3050; stroke: rgba(255, 255, 255, 0.2); stroke-width: 1; }
+  .halo { fill: rgba(255, 90, 60, 0.25); transform-box: fill-box; transform-origin: center; animation: pulse 2.2s var(--ease) infinite; }
+  .hot { fill: var(--acc); }
+  @keyframes pulse { 0% { transform: scale(0.5); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+  .bigico { width: 180px; height: 180px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 90, 60, 0.12); color: var(--acc); }
+  .bigico :global(svg) { width: 84px; height: 84px; stroke-width: 1.2; }
+  @media (max-width: 760px) { .th-in { grid-template-columns: 1fr; } .art { max-width: 280px; } .art svg { max-height: 200px; } }
+
+  .body { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); padding-block: clamp(56px, 7vw, 100px); }
+  .side { position: sticky; top: 110px; align-self: start; display: grid; gap: 20px; }
+  .glance { background: #fff; border: 1px solid var(--line); border-radius: var(--r-md); padding: 26px; }
+  .glance h2 { font-size: 22px; margin-bottom: 14px; }
+  .glance dl { margin: 0; }
+  .glance dt { font: 700 12px var(--f-body); letter-spacing: 0.12em; text-transform: uppercase; color: var(--acc-ink); margin-top: 14px; }
+  .glance dd { margin: 4px 0 0; color: var(--mute); font-size: 16px; }
+  .toc { display: flex; flex-direction: column; border-left: 2px solid var(--line); }
+  .toc a { padding: 8px 16px; text-decoration: none; color: var(--mute); font-weight: 600; font-size: 15px; margin-left: -2px; border-left: 2px solid transparent; transition: 0.3s; }
+  .toc a:hover { color: var(--text); border-color: var(--acc); }
+  .note { display: flex; gap: 14px; margin-top: 40px; padding: 18px 20px; border-radius: 14px; background: var(--paper-2); color: var(--mute); font-size: 15.5px; }
+  .note p { margin: 0; }
+  .note :global(svg) { width: 22px; flex: none; color: var(--acc-ink); }
+  @media (max-width: 900px) { .body { grid-template-columns: 1fr; } .side { position: static; } .toc { display: none; } }
+
+  .more { background: var(--paper-2); }
+  .mt { font-size: clamp(28px, 3vw, 40px); margin-bottom: 28px; }
+  .rel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .rel a { text-decoration: none; }
+  .rel h3 { font-size: 24px; font-weight: 400; margin: 16px 0 8px; }
+  .rel p { margin: 0; font-size: 15.5px; }
+  .next { display: flex; align-items: center; gap: 24px; margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--line); text-decoration: none; }
+  .next span { font: 700 12px var(--f-body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--mute); }
+  .next b { font: 400 clamp(28px, 4vw, 56px)/1.05 var(--f-display); letter-spacing: -0.03em; flex: 1; }
+  .next :global(svg) { width: 40px; height: 40px; color: var(--acc); transition: transform 0.5s var(--ease); }
+  .next:hover :global(svg) { transform: translateX(10px); }
+  @media (max-width: 860px) { .rel { grid-template-columns: 1fr; } }
+</style>

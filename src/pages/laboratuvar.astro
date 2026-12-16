@@ -1,0 +1,306 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Ph from '../components/Ph.astro';
+import GaitCycle from '../components/GaitCycle.astro';
+import { site } from '../config/site';
+import { audience, day, team } from '../data/lab';
+import labSalon from '../assets/lab/lab-salon.jpg';
+import kameraIr from '../assets/lab/kamera-ir.jpg';
+import kameraVideo from '../assets/lab/kamera-video.jpg';
+import kuvvet from '../assets/lab/kuvvet-platformu.jpg';
+import emg from '../assets/lab/emg.jpg';
+import pedo from '../assets/lab/pedobarografi.jpg';
+
+const lab = site.lab;
+const show = site.showPlaceholders;
+const systems = [
+  { img: kameraIr, alt: 'Tavana monte kızılötesi hareket yakalama kamerası', title: 'Hareket yakalama', text: 'Tavandaki kızılötesi kameralar, cilde yapıştırılan küçük işaretleyicileri izleyerek eklem hareketlerini üç boyutlu olarak kaydeder.' },
+  { img: kameraVideo, alt: 'Yürüme yolunun kenarında ayaklı video kamera', title: 'Video kayıt', text: 'Video kameralar yürüyüşü önden ve yandan görüntüler; hekim ölçümleri bu görüntülerle birlikte değerlendirir.' },
+  { img: kuvvet, alt: 'Yürüme yolu zeminine yerleştirilmiş kuvvet platformu', title: 'Kuvvet platformu', text: 'Zemine gömülü platform, adım atılırken yere uygulanan kuvveti ölçer. Hareket yakalama sistemine bağlı çalışır.' },
+  { img: emg, alt: 'Şarj istasyonundaki kablosuz EMG sensörleri', title: 'Kablosuz EMG', text: 'Cilde yerleştirilen kablosuz sensörler, yürürken hangi kasın ne zaman çalıştığını gösterir.' },
+  { img: pedo, alt: 'Yürüme yolundaki basınç ve denge analizi platformları', title: 'Basınç ve denge analizi', text: 'Basınç platformu ayak tabanındaki yük dağılımını gösterir; denge analizi ise ayakta dururken vücudun salınımını ölçer.' },
+];
+const cams: [number, number][] = [[60, 40], [260, 24], [400, 24], [540, 24], [740, 40], [60, 320], [260, 336], [400, 336], [540, 336], [740, 320]];
+const fan = (x: number, y: number) => {
+  const a = Math.atan2(180 - y, 400 - x), d = 80, s = 0.32;
+  return `M${x} ${y}L${x + d * Math.cos(a - s)} ${y + d * Math.sin(a - s)}L${x + d * Math.cos(a + s)} ${y + d * Math.sin(a + s)}Z`;
+};
+---
+<Base title="Yürüme ve hareket analizi laboratuvarı" description="Yürüme ve hareket analizi laboratuvarı: analizin kimler için yapıldığı, analiz gününün nasıl geçtiği, laboratuvardaki sistemler ve ekip." overDark>
+  <!-- HERO -->
+  <section class="lhero dark">
+    <div class="photo" aria-hidden="true"><Image src={labSalon} alt="" widths={[800, 1400]} sizes="100vw" loading="eager" /></div>
+    <div class="wrap lh-in">
+      <a class="crumb" href="/" data-reveal><Icon name="back" /> Ana sayfa</a>
+      <span class="eyebrow" data-reveal>Laboratuvar{lab.founded && ` · ${lab.founded}`}</span>
+      <h1 data-split>Yürüme ve <em>hareket</em> analizi laboratuvarı</h1>
+      <p class="lead" data-reveal>Yürüyüşünüz özel kameralar ve ölçüm platformlarıyla kaydedilir. Hekiminiz, muayenede tek başına görülemeyen ayrıntıları bu kayıtlarla değerlendirerek tedavinizi planlayabilir.</p>
+      {show && (!lab.nameConfirmed || !lab.founded || !lab.location) && <p data-reveal><span class="ph">Laboratuvarın resmi adı, kuruluş yılı ve hastane içindeki yeri</span></p>}
+      <div class="stats" data-reveal>
+        <div><b>3B</b><span>hareket kaydı</span></div>
+        <div><b>5</b><span>ölçüm sistemi</span></div>
+        <div><b>4</b><span>meslek grubu</span></div>
+        <div><b>0</b><span>iğne veya ilaç</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KİMLER -->
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow" data-reveal>Analiz size ne sağlar?</span>
+          <h2 data-split>Kimler için <em>yapılır?</em></h2>
+        </div>
+        <p class="lead" data-reveal>Ağrısız ve iğnesiz bir değerlendirmedir. Sizden yalnızca laboratuvardaki yürüme yolunda kendi hızınızda birkaç kez yürümeniz istenir.</p>
+      </div>
+      <div class="aud">
+        {audience.map((a, i) => (
+          <div class="card lift" data-reveal style={`--d:${i}`}><Icon name={a.icon} tile /><p>{a.text}</p></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ANALİZ GÜNÜ -->
+  <section class="section white">
+    <div class="wrap day-wrap">
+      <div class="day-head">
+        <span class="eyebrow" data-reveal>Analiz günü</span>
+        <h2 data-split style="margin-top:18px">Laboratuvarda <em>sizi neler</em> bekliyor?</h2>
+        <p class="lead" data-reveal style="margin-top:20px">Analiz, ortopedi polikliniğindeki muayeneden sonra hekim yönlendirmesiyle yapılır.</p>
+        <p data-reveal><Icon name="clock" /> <Ph value={lab.duration} label="Ortalama süre ve sevk koşulları" /></p>
+      </div>
+      <ol class="day">
+        {day.map((s, i) => (
+          <li data-reveal style={`--d:${i}`}>
+            <span class="k">{String(i + 1).padStart(2, '0')}</span>
+            <div><h3>{s.title}</h3><p class="mute">{s.text}</p></div>
+            <Icon name={s.icon} tile />
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- YERLEŞİM -->
+  <section class="section paper2">
+    <div class="wrap planbox">
+      <div class="plan" data-reveal="scale" data-plan>
+        <svg viewBox="0 0 800 360" role="img" aria-label="Laboratuvar yerleşim şeması: ortada yürüme yolu, zeminde basınç ve kuvvet platformları, çevrede kameralar">
+          <rect x="10" y="10" width="780" height="340" rx="18" fill="#fff" stroke="rgba(10,20,36,.12)" stroke-width="2" />
+          <g class="walkway"><rect x="70" y="148" width="660" height="64" rx="10" fill="#f6f3ee" stroke="rgba(10,20,36,.12)" stroke-width="2" /></g>
+          <g data-k="pedo"><rect x="150" y="154" width="150" height="52" rx="6" fill="#f5c451" /></g>
+          <g data-k="force"><rect x="360" y="154" width="56" height="52" rx="4" fill="#4fd1a5" /><rect x="424" y="154" width="56" height="52" rx="4" fill="#4fd1a5" opacity=".75" /></g>
+          <g data-k="ir">{cams.map(([x, y], i) => <Fragment><path class="fan" d={fan(x, y)} fill="#ff5a3c" style={`--i:${i}`} /><circle cx={x} cy={y} r="10" fill="#ff5a3c" stroke="#fff" stroke-width="3" /></Fragment>)}</g>
+          <g data-k="video"><rect x="389" y="298" width="24" height="18" rx="3" fill="#2a5bd7" /><rect x="752" y="171" width="24" height="18" rx="3" fill="#2a5bd7" /></g>
+          <g class="steps-anim">
+            {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => <ellipse cx={110 + i * 62} cy={i % 2 ? 192 : 168} rx="13" ry="6" style={`--i:${i}`} />)}
+          </g>
+        </svg>
+      </div>
+      <div>
+        <span class="eyebrow" data-reveal>Yerleşim</span>
+        <h2 data-split style="margin:18px 0 20px">Laboratuvar nasıl <em>kurulu?</em></h2>
+        <p class="mute" data-reveal>Yürüme yolu salonun ortasından geçer. Ölçüm platformları zemine yerleştirilmiştir, kameralar ise salonun çevresinden yürüyüşü farklı açılardan görür. Aşağıdaki başlıkların üzerine gelerek şemada yerlerini görebilirsiniz.</p>
+        <div class="legend" data-reveal>
+          <button type="button" data-k="ir"><i style="background:#ff5a3c;border-radius:50%"></i>Kızılötesi kamera</button>
+          <button type="button" data-k="video"><i style="background:#2a5bd7"></i>Video kamera</button>
+          <button type="button" data-k="force"><i style="background:#4fd1a5"></i>Kuvvet platformu</button>
+          <button type="button" data-k="pedo"><i style="background:#f5c451"></i>Basınç ve denge platformu</button>
+        </div>
+        {show && <p class="small mute" data-reveal>Temsili şemadır; cihaz sayısı ve konumları gerçek yerleşimle teyit edilecek.</p>}
+      </div>
+    </div>
+  </section>
+
+  <!-- SİSTEMLER -->
+  <section class="section dark sys-sec">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow" data-reveal>Laboratuvardaki sistemler</span>
+          <h2 data-split>Birlikte çalışan <em>beş sistem</em></h2>
+        </div>
+        <p class="lead" data-reveal>Ölçümler, birbirine bağlı çalışan birkaç sistemle aynı anda yapılır.</p>
+      </div>
+    </div>
+    <div class="rail" data-rail>
+      {systems.map((s, i) => (
+        <figure class="sys" data-reveal style={`--d:${i}`}>
+          <div class="im"><Image src={s.img} alt={s.alt} widths={[400, 700]} sizes="(max-width: 700px) 80vw, 380px" /></div>
+          <figcaption><span class="k">{String(i + 1).padStart(2, '0')}</span><h3>{s.title}</h3><p>{s.text}</p></figcaption>
+        </figure>
+      ))}
+    </div>
+    <div class="wrap rail-nav">
+      <button type="button" data-dir="-1" aria-label="Önceki"><Icon name="back" /></button>
+      <button type="button" data-dir="1" aria-label="Sonraki"><Icon name="arrow" /></button>
+    </div>
+  </section>
+
+  <!-- YÜRÜME DÖNGÜSÜ -->
+  <section class="section dark cycle">
+    <div class="wrap cyc">
+      <div>
+        <span class="eyebrow" data-reveal>Bir yürüme döngüsü</span>
+        <h2 data-split style="margin:18px 0 22px">Bir adımda <em>neler</em> olur?</h2>
+        <p class="lead" data-reveal>Topuğun yere değmesinden aynı topuğun yeniden yere değmesine kadar geçen süre bir döngüdür. Analizde her evre ayrı ayrı incelenir.</p>
+        <p class="mute" data-reveal>Alttaki evrelere dokunarak figürü o ana getirebilir ve açıklamasını okuyabilirsiniz.</p>
+      </div>
+      <div data-reveal="scale"><GaitCycle /></div>
+    </div>
+  </section>
+
+  <!-- EKİP -->
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow" data-reveal>Ekip</span>
+          <h2 data-split>Farklı uzmanlıklar, <em>tek ekip</em></h2>
+        </div>
+        <div data-reveal>
+          <p class="lead">Laboratuvarda farklı meslek gruplarından oluşan bir ekip birlikte çalışır.</p>
+          {show && <p style="margin-top:12px"><span class="ph">Ekip üyelerinin adları ve unvanları (isteğe bağlı)</span></p>}
+        </div>
+      </div>
+      <div class="team">
+        {team.map((t, i) => (
+          <div class="card lift tm" style={`--c:${t.color};--d:${i}`} data-reveal>
+            <span class="tag">{t.tag}</span>
+            <h3>{t.title}</h3>
+            <p class="mute">{t.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section tight">
+    <div class="wrap">
+      <div class="cta dark" data-reveal="scale">
+        <div>
+          <h2>Yürüme analizi için <em>başvuru</em></h2>
+          <p class="lead">Analiz, ortopedi polikliniğindeki muayeneden sonra hekim yönlendirmesiyle yapılır.</p>
+        </div>
+        <a class="btn primary on-dark" href="/#randevu">Randevu bilgisi <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lhero { position: relative; min-height: 92svh; display: flex; align-items: flex-end; padding: 160px 0 clamp(56px, 7vw, 96px); overflow: hidden; isolation: isolate; }
+  .photo { position: absolute; inset: 0; z-index: -1; }
+  .photo :global(img) { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.1) brightness(0.7); transform: scale(1.08); animation: kb 30s ease-out forwards; }
+  @keyframes kb { to { transform: scale(1); } }
+  .photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 20, 36, 0.55), rgba(10, 20, 36, 0.35) 30%, rgba(10, 20, 36, 0.95) 85%), linear-gradient(90deg, rgba(10,20,36,.8), transparent 70%); }
+  .photo::before { content: ''; position: absolute; inset: 0; background: #2a5bd7; mix-blend-mode: color; opacity: 0.5; z-index: 1; }
+  .crumb { display: inline-flex; align-items: center; gap: 8px; color: var(--on-dark-mute); text-decoration: none; font-weight: 600; margin-bottom: 28px; }
+  .crumb :global(svg) { width: 16px; }
+  .crumb:hover { color: #fff; }
+  .lh-in > .eyebrow { display: flex; }
+  .lhero h1 { margin: 20px 0 24px; max-width: 14ch; color: #fff; }
+  .lhero .lead { color: #c9d3e1; }
+  .stats { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 12px clamp(28px, 5vw, 72px); margin-top: 44px; padding-top: 28px; border-top: 1px solid rgba(255, 255, 255, 0.15); }
+  .stats b { display: block; font: 300 clamp(38px, 4.5vw, 60px)/1 var(--f-display); color: #fff; letter-spacing: -0.03em; }
+  .stats span { font-size: 14px; color: var(--on-dark-mute); }
+  @media (max-width: 640px) { .stats { grid-template-columns: 1fr 1fr; } }
+
+  .aud { display: grid; gap: 16px; grid-template-columns: repeat(5, 1fr); }
+  .aud .card { display: flex; flex-direction: column; gap: 28px; min-height: 220px; }
+  .aud p { font: 400 19px/1.35 var(--f-display); margin: 0; letter-spacing: -0.01em; }
+  @media (max-width: 1100px) { .aud { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); } .aud .card { min-height: 0; } }
+
+  .day-wrap { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(40px, 6vw, 96px); align-items: start; }
+  .day-head { position: sticky; top: 110px; }
+  .day-head p :global(svg) { width: 18px; display: inline; vertical-align: -3px; color: var(--acc-ink); }
+  .day { list-style: none; margin: 0; padding: 0; }
+  .day li { display: grid; grid-template-columns: 64px 1fr auto; gap: 20px; align-items: start; padding: 32px 0; border-top: 1px solid var(--line); }
+  .day li:last-child { border-bottom: 1px solid var(--line); }
+  .day .k { font: 300 44px/1 var(--f-display); color: var(--acc); letter-spacing: -0.03em; }
+  .day h3 { font-size: 26px; font-weight: 400; margin-bottom: 8px; }
+  .day p { margin: 0; }
+  @media (max-width: 900px) { .day-wrap { grid-template-columns: 1fr; } .day-head { position: static; } .day li { grid-template-columns: 52px 1fr; } .day li > :global(.ico) { display: none; } }
+
+  .planbox { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+  .plan { border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--shadow); }
+  .plan svg { width: 100%; height: auto; }
+  .plan [data-k] { transition: opacity 0.4s; }
+  .plan.focus [data-k] { opacity: 0.15; }
+  .plan.focus [data-k].on { opacity: 1; }
+  .fan { opacity: 0.12; animation: fan 3s ease-in-out infinite; animation-delay: calc(var(--i) * 0.3s); }
+  @keyframes fan { 50% { opacity: 0.28; } }
+  .steps-anim ellipse { fill: var(--navy); opacity: 0; animation: step 5s infinite; animation-delay: calc(var(--i) * 0.4s); }
+  @keyframes step { 0% { opacity: 0; } 4% { opacity: 0.5; } 30% { opacity: 0; } 100% { opacity: 0; } }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 16px; }
+  .legend button { display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font: 600 14.5px var(--f-body); color: var(--text); cursor: pointer; transition: border-color 0.3s, transform 0.3s var(--ease); }
+  .legend button:hover, .legend button.on { border-color: var(--text); transform: translateY(-2px); }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; }
+  .small { font-size: 14px; }
+  @media (max-width: 900px) { .planbox { grid-template-columns: 1fr; } }
+
+  .sys-sec { padding-bottom: clamp(56px, 7vw, 96px); }
+  .rail { --edge: max(var(--pad-x), calc((100vw - 1320px) / 2 + var(--pad-x))); display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge); padding: 4px var(--edge) 24px; scrollbar-width: none; }
+  .rail::-webkit-scrollbar { display: none; }
+  .sys { flex: 0 0 clamp(270px, 30vw, 380px); scroll-snap-align: start; margin: 0; border-radius: var(--r-lg); background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); overflow: hidden; }
+  .sys .im { aspect-ratio: 4 / 4.4; overflow: hidden; }
+  .sys :global(img) { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) brightness(0.8); transition: filter 0.8s var(--ease), transform 1.2s var(--ease); }
+  .sys:hover :global(img) { filter: none; transform: scale(1.05); }
+  .sys figcaption { padding: 24px 26px 28px; }
+  .sys .k { font: 600 12px var(--f-body); letter-spacing: 0.14em; color: var(--acc); }
+  .sys h3 { font-size: 26px; font-weight: 400; margin: 8px 0 10px; }
+  .sys p { color: var(--on-dark-mute); font-size: 16px; margin: 0; }
+  .rail-nav { display: flex; gap: 10px; justify-content: flex-end; }
+  .rail-nav button { width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, 0.2); background: transparent; color: #fff; cursor: pointer; display: grid; place-items: center; transition: background 0.3s, border-color 0.3s; }
+  .rail-nav button:hover { background: var(--acc); border-color: var(--acc); }
+  .rail-nav :global(svg) { width: 20px; }
+
+  .cycle { border-top: 1px solid rgba(255, 255, 255, 0.06); }
+  .cyc { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+  @media (max-width: 960px) { .cyc { grid-template-columns: 1fr; } }
+
+  .team { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .tm { border-top: 4px solid var(--c); min-height: 260px; }
+  .tag { display: inline-block; font: 700 12px var(--f-body); letter-spacing: 0.12em; text-transform: uppercase; padding: 6px 12px; border-radius: 999px; background: color-mix(in srgb, var(--c) 18%, transparent); color: color-mix(in srgb, var(--c) 60%, #000); margin-bottom: 40px; }
+  .tm h3 { font-size: 24px; font-weight: 400; margin-bottom: 10px; }
+  @media (max-width: 1000px) { .team { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .team { grid-template-columns: 1fr; } .tm { min-height: 0; } }
+
+  .cta { border-radius: var(--r-lg); padding: clamp(36px, 5vw, 72px); display: flex; flex-wrap: wrap; gap: 32px; align-items: end; justify-content: space-between; position: relative; overflow: hidden; isolation: isolate; }
+  .cta::before { content: ''; position: absolute; width: 700px; aspect-ratio: 1; left: -200px; bottom: -400px; background: radial-gradient(closest-side, rgba(255, 90, 60, 0.35), transparent); z-index: -1; }
+  .cta h2 { margin-bottom: 14px; }
+  .cta .lead { margin: 0; }
+</style>
+
+<script>
+  import { onLoad } from '../scripts/onload';
+  onLoad(() => {
+    const plan = document.querySelector<HTMLElement>('[data-plan]');
+    if (plan) {
+      const groups = plan.querySelectorAll<SVGGElement>('g[data-k]');
+      const btns = document.querySelectorAll<HTMLButtonElement>('.legend button');
+      const set = (k: string | null) => {
+        plan.classList.toggle('focus', !!k);
+        groups.forEach((g) => g.classList.toggle('on', g.dataset.k === k));
+        btns.forEach((b) => b.classList.toggle('on', b.dataset.k === k));
+      };
+      btns.forEach((b) => {
+        b.addEventListener('mouseenter', () => set(b.dataset.k!));
+        b.addEventListener('focus', () => set(b.dataset.k!));
+        b.addEventListener('mouseleave', () => set(null));
+        b.addEventListener('blur', () => set(null));
+        b.addEventListener('click', () => set(b.classList.contains('on') ? null : b.dataset.k!));
+      });
+    }
+    const rail = document.querySelector<HTMLElement>('[data-rail]');
+    document.querySelectorAll<HTMLButtonElement>('.rail-nav button').forEach((b) =>
+      b.addEventListener('click', () => rail?.scrollBy({ left: +b.dataset.dir! * Math.min(400, rail.clientWidth * 0.8), behavior: 'smooth' })),
+    );
+  });
+</script>
