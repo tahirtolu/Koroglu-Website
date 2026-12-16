@@ -1,0 +1,27 @@
+# Köroğlu Site 1.0.0
+# Bu dosya sürüm envanteridir. Bağımlılıkları package-lock.json ile npm ci kurar.
+
+[Geliştirme ortamı]
+Node.js 26.15.0 (Astro için en az 22.23.4)
+npm 11.21.3 (Astro için en az 9.6.5)
+fnm 1.39.0 (isteğe bağlı Node.js sürüm yöneticisi)
+
+[Doğrudan bağımlılıklar]
+astro 7.5.1
+@astrojs/sitemap 3.7.8
+@fontsource-variable/fraunces 5.3.2
+@fontsource-variable/manrope 5.3.2
+
+[Başlıca dolaylı bağımlılıklar]
+vite 8.4.4
+sharp 0.35.6
+zod 4.6.7
+
+[Kaynak kodu]
+TypeScript (Astro strict ayarı, ayrı sürüm sabitlenmemiş)
+JavaScript (ES Modules), HTML, CSS, SVG, Markdown
+
+[Yerel geliştirme]
+IntelliJ IDEA profili: Koroglu Site
+Başlatma: npm run dev -- --host 127.0.0.1 --port 4321
+Adres: http://127.0.0.1:4321/
