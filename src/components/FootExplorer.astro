@@ -47,7 +47,7 @@ const first = items[0];
           {i.data.plain && <p class="plain">{i.data.plain}</p>}
           <p class="sym"><b>Şikayet:</b> {i.data.symptom}</p>
           <p class="sum">{i.data.summary}</p>
-          <a class="more" aria-label={i.data.title + ' hakkında ayrıntılı bilgi'} href={sitePath(`/tedaviler/${i.id}/`)}>Ayrıntılı bilgi <Icon name="arrow" /></a>
+          <a class="more" aria-label={i.data.title + ' tedavi ayrıntılarını gör'} href={sitePath(`/tedaviler/${i.id}/`)}>Tedavi ayrıntılarını gör <Icon name="arrow" /></a>
         </article>
       ))}
     </div>

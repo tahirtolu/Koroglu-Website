@@ -3,28 +3,34 @@ import { sitePath } from '../../config/url';
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
+import TreatmentNav from '../../components/TreatmentNav.astro';
 import { site } from '../../config/site';
 
 export async function getStaticPaths() {
   const all = (await getCollection('tedaviler')).sort((a, b) => a.data.order - b.data.order);
-  return all.map((entry, i) => ({ params: { slug: entry.id }, props: { entry, next: all[(i + 1) % all.length], related: all.filter((e) => e.data.group === entry.data.group && e.id !== entry.id).slice(0, 3) } }));
+  return all.map((entry) => ({ params: { slug: entry.id }, props: { entry, related: all.filter((e) => e.data.group === entry.data.group && e.id !== entry.id).slice(0, 3) } }));
 }
-const { entry, next, related } = Astro.props;
+const { entry, related } = Astro.props;
 const { Content, headings } = await render(entry);
 const t = entry.data;
+const mapId = t.view ? entry.id : undefined;
 ---
 <Base title={t.title} description={`${t.title}: ${t.symptom} ${t.summary}`} overDark>
   <article>
-    <header class="thead">
+    <header class="thead dark">
       <div class="wrap th-in">
         <div>
-          <nav class="crumbs" aria-label="Tedavi bağlantıları">
-            <a class="crumb" href={sitePath('/tedaviler/')}><Icon name="back" /> Tüm tedaviler</a>
-            {t.view && <a class="crumb" href={sitePath(`/?sikayet=${entry.id}#ayak-haritasi`)}>Şikâyet haritasına dön</a>}
+          <nav class="crumbs" aria-label="Sayfa konumu">
+            <a href={sitePath('/')}>Ana sayfa</a>
+            <span aria-hidden="true">›</span>
+            <a href={sitePath('/tedaviler/')}>Tedaviler</a>
+            <span aria-hidden="true">›</span>
+            <span aria-current="page">{t.title}</span>
           </nav>
           <span class="eyebrow" data-reveal>{t.region}</span>
           <h1 data-split>{t.title}</h1>
           {t.plain && <p class="plain" data-reveal>{t.plain}</p>}
+          <div class="routes"><TreatmentNav mapId={mapId} label="Tedavi sayfası bağlantıları" /></div>
         </div>
         <div class="art" data-reveal="scale">
           {t.view === 'top' && t.spot && (
@@ -80,11 +86,7 @@ const t = entry.data;
           </a>
         ))}
       </div>
-      <a class="next" href={sitePath(`/tedaviler/${next.id}/`)} data-reveal>
-        <span>Sonraki</span>
-        <b>{next.data.title}</b>
-        <Icon name="arrow" />
-      </a>
+      <div class="routes"><TreatmentNav mapId={mapId} label="Tedavi listesini ve haritayı aç" /></div>
     </div>
   </section>
 </Base>
@@ -93,10 +95,10 @@ const t = entry.data;
   .thead { background: var(--navy); color: var(--on-dark); padding: clamp(115px, 10vw, 140px) 0 40px; position: relative; overflow: hidden; isolation: isolate; }
   .thead::before { content: ''; position: absolute; width: 900px; aspect-ratio: 1; right: -300px; top: -400px; background: radial-gradient(closest-side, rgba(255, 90, 60, 0.3), transparent); z-index: -1; }
   .th-in { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 40px; align-items: end; }
-  .crumbs { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-bottom: 24px; font-size: 15px; }
-  .crumb { display: inline-flex; align-items: center; gap: 8px; color: var(--on-dark-mute); text-decoration: none; font-weight: 600; }
-  .crumb :global(svg) { width: 16px; }
-  .crumb:hover { color: #fff; }
+  .crumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 24px; font-size: 15px; color: var(--on-dark-mute); }
+  .crumbs a { text-underline-offset: 4px; }
+  .crumbs a:hover, .crumbs [aria-current] { color: white; }
+  .routes { margin-top: 24px; }
   .thead .eyebrow { display: flex; }
   .thead h1 { margin: 18px 0 16px; color: #fff; font-size: clamp(36px, 4.6vw, 66px); }
   .plain { font: italic 300 clamp(20px, 2vw, 28px)/1.3 var(--f-display); color: var(--acc); margin: 0; }
@@ -132,10 +134,5 @@ const t = entry.data;
   .rel a { text-decoration: none; }
   .rel h3 { font-size: 24px; font-weight: 400; margin: 16px 0 8px; }
   .rel p { margin: 0; font-size: 15.5px; }
-  .next { display: flex; align-items: center; gap: 24px; margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--line); text-decoration: none; }
-  .next span { font: 700 12px var(--f-body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--mute); }
-  .next b { font: 400 clamp(28px, 4vw, 56px)/1.05 var(--f-display); letter-spacing: -0.03em; flex: 1; }
-  .next :global(svg) { width: 40px; height: 40px; color: var(--acc); transition: transform 0.5s var(--ease); }
-  .next:hover :global(svg) { transform: translateX(10px); }
   @media (max-width: 860px) { .rel { grid-template-columns: 1fr; } }
 </style>

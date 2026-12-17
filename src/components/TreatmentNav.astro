@@ -1,0 +1,23 @@
+---
+import Icon from './Icon.astro';
+import { sitePath } from '../config/url';
+
+interface Props { mapId?: string; label: string }
+const { mapId, label } = Astro.props;
+---
+<nav class="btns" aria-label={label}>
+  <a class="btn primary sm" href={sitePath('/tedaviler/')}>
+    <Icon name="back" /> Tüm tedavileri gör
+  </a>
+  {mapId && (
+    <a class="btn ghost sm" href={sitePath(`/?sikayet=${mapId}#ayak-haritasi`)}>
+      <Icon name="foot" /> Şikâyet haritasına dön
+    </a>
+  )}
+</nav>
+
+<style>
+  @media (max-width: 520px) {
+    .btns a { width: 100%; }
+  }
+</style>
