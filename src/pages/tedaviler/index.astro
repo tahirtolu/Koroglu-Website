@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../../config/url';
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
@@ -25,7 +26,7 @@ const groups = [
         <ul class="tlist">
           {g.items.map((t, i) => (
             <li data-reveal style={`--d:${i % 4}`}>
-              <a href={`/tedaviler/${t.id}/`}>
+              <a href={sitePath(`/tedaviler/${t.id}/`)}>
                 <span class="reg">{t.data.region}</span>
                 <span class="ttl">{t.data.title}{t.data.plain && <small>{t.data.plain}</small>}</span>
                 <span class="sym">{t.data.symptom}</span>

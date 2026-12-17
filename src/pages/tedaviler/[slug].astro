@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../../config/url';
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
@@ -17,7 +18,10 @@ const t = entry.data;
     <header class="thead">
       <div class="wrap th-in">
         <div>
-          <a class="crumb" href="/tedaviler/" data-reveal><Icon name="back" /> Tüm tedaviler</a>
+          <nav class="crumbs" aria-label="Tedavi bağlantıları">
+            <a class="crumb" href={sitePath('/tedaviler/')}><Icon name="back" /> Tüm tedaviler</a>
+            {t.view && <a class="crumb" href={sitePath(`/?sikayet=${entry.id}#ayak-haritasi`)}>Şikâyet haritasına dön</a>}
+          </nav>
           <span class="eyebrow" data-reveal>{t.region}</span>
           <h1 data-split>{t.title}</h1>
           {t.plain && <p class="plain" data-reveal>{t.plain}</p>}
@@ -50,15 +54,15 @@ const t = entry.data;
         )}
       </aside>
       <div>
-        <div class="prose" data-reveal><Content /></div>
+        <div class="prose"><Content /></div>
         <div class="note" data-reveal>
           <Icon name="alert" />
           <p>Bu sayfa genel bilgilendirme amaçlıdır. Tanı ve tedavi kararı, muayene ve tetkiklerden sonra hekiminizle birlikte verilir.</p>
         </div>
         {site.showPlaceholders && <p><span class="ph">Metin hekimle teyit edilecek</span></p>}
         <div class="btns" style="margin-top:28px">
-          <a class="btn primary" href="/#randevu">Randevu bilgisi <Icon name="arrow" /></a>
-          <a class="btn ghost" href="/#sss">Sık sorulan sorular</a>
+          <a class="btn primary" href={sitePath('/iletisim/#randevu')}>Randevu bilgisi <Icon name="arrow" /></a>
+          <a class="btn ghost" href={sitePath('/sorular/')}>Sık sorulan sorular</a>
         </div>
       </div>
     </div>
@@ -69,14 +73,14 @@ const t = entry.data;
       <h2 class="mt" data-reveal>Benzer konular</h2>
       <div class="rel">
         {related.map((r, i) => (
-          <a class="card lift" href={`/tedaviler/${r.id}/`} data-reveal style={`--d:${i}`}>
+          <a class="card lift" href={sitePath(`/tedaviler/${r.id}/`)} data-reveal style={`--d:${i}`}>
             <span class="eyebrow">{r.data.region}</span>
             <h3>{r.data.title}</h3>
             <p class="mute">{r.data.symptom}</p>
           </a>
         ))}
       </div>
-      <a class="next" href={`/tedaviler/${next.id}/`} data-reveal>
+      <a class="next" href={sitePath(`/tedaviler/${next.id}/`)} data-reveal>
         <span>Sonraki</span>
         <b>{next.data.title}</b>
         <Icon name="arrow" />
@@ -86,27 +90,28 @@ const t = entry.data;
 </Base>
 
 <style>
-  .thead { background: var(--navy); color: var(--on-dark); padding: clamp(140px, 15vw, 190px) 0 clamp(48px, 6vw, 80px); position: relative; overflow: hidden; isolation: isolate; }
+  .thead { background: var(--navy); color: var(--on-dark); padding: clamp(115px, 10vw, 140px) 0 40px; position: relative; overflow: hidden; isolation: isolate; }
   .thead::before { content: ''; position: absolute; width: 900px; aspect-ratio: 1; right: -300px; top: -400px; background: radial-gradient(closest-side, rgba(255, 90, 60, 0.3), transparent); z-index: -1; }
   .th-in { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 40px; align-items: end; }
-  .crumb { display: inline-flex; align-items: center; gap: 8px; color: var(--on-dark-mute); text-decoration: none; font-weight: 600; margin-bottom: 32px; }
+  .crumbs { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-bottom: 24px; font-size: 15px; }
+  .crumb { display: inline-flex; align-items: center; gap: 8px; color: var(--on-dark-mute); text-decoration: none; font-weight: 600; }
   .crumb :global(svg) { width: 16px; }
   .crumb:hover { color: #fff; }
   .thead .eyebrow { display: flex; }
-  .thead h1 { margin: 18px 0 16px; color: #fff; font-size: clamp(42px, 6vw, 84px); }
+  .thead h1 { margin: 18px 0 16px; color: #fff; font-size: clamp(36px, 4.6vw, 66px); }
   .plain { font: italic 300 clamp(20px, 2vw, 28px)/1.3 var(--f-display); color: var(--acc); margin: 0; }
   .art { display: grid; place-items: center; }
-  .art svg { width: 100%; max-height: 300px; overflow: visible; }
-  .art svg.top { max-height: 340px; }
+  .art svg { width: 100%; max-height: 210px; overflow: visible; }
+  .art svg.top { max-height: 230px; }
   .ft { fill: #1c3050; stroke: rgba(255, 255, 255, 0.2); stroke-width: 1; }
   .halo { fill: rgba(255, 90, 60, 0.25); transform-box: fill-box; transform-origin: center; animation: pulse 2.2s var(--ease) infinite; }
   .hot { fill: var(--acc); }
   @keyframes pulse { 0% { transform: scale(0.5); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
   .bigico { width: 180px; height: 180px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 90, 60, 0.12); color: var(--acc); }
   .bigico :global(svg) { width: 84px; height: 84px; stroke-width: 1.2; }
-  @media (max-width: 760px) { .th-in { grid-template-columns: 1fr; } .art { max-width: 280px; } .art svg { max-height: 200px; } }
+  @media (max-width: 760px) { .th-in { grid-template-columns: 1fr; } .art { width: 100%; } .art svg, .art svg.top { max-height: 130px; } }
 
-  .body { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); padding-block: clamp(56px, 7vw, 100px); }
+  .body { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); padding-block: clamp(32px, 4vw, 60px); }
   .side { position: sticky; top: 110px; align-self: start; display: grid; gap: 20px; }
   .glance { background: #fff; border: 1px solid var(--line); border-radius: var(--r-md); padding: 26px; }
   .glance h2 { font-size: 22px; margin-bottom: 14px; }

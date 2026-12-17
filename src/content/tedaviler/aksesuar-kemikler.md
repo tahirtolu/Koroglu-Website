@@ -6,7 +6,7 @@ region: Ayak yapısı
 symptom: İç kenarda belirgin çıkıntı, uzun yürüyüşte ağrı.
 summary: Görüntüleme ile tanı konur; tedavi şikayetin derecesine göre planlanır.
 view: top
-spot: [38, 178]
+spot: [49, 178]
 order: 8
 ---
 

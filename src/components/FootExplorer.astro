@@ -1,11 +1,12 @@
 ---
+import { sitePath } from '../config/url';
 import { getCollection } from 'astro:content';
 import Icon from './Icon.astro';
 const items = (await getCollection('tedaviler', (e) => e.data.group === 'ayak')).sort((a, b) => a.data.order - b.data.order);
 const first = items[0];
 ---
 <div class="fx" data-fx>
-  <div class="stage" data-reveal="scale">
+  <div id="ayak-haritasi" class="stage" data-reveal="scale">
     <div class="views">
       <figure class="view top">
         <svg viewBox="14 20 102 284" role="group" aria-label="Ayağın üstten görünümü">
@@ -16,7 +17,7 @@ const first = items[0];
           <use href="#toes" fill="url(#fxg)" stroke="rgba(255,255,255,.18)" stroke-width="1" />
           <path class="bn" d="M38 70L46 172M60 58L58 172M76 60L70 174M89 66L80 178M99 76L88 182M50 200C56 230 66 250 62 270" />
           {items.filter((i) => i.data.view === 'top').map((i) => (
-            <g class="hs" data-id={i.id} tabindex="-1">
+            <g class="hs" data-id={i.id} role="button" tabindex="0" aria-label={i.data.title}>
               <circle class="ring" cx={i.data.spot![0]} cy={i.data.spot![1]} r="15" />
               <circle class="core" cx={i.data.spot![0]} cy={i.data.spot![1]} r="5.5" />
             </g>
@@ -29,7 +30,7 @@ const first = items[0];
           <use href="#side" fill="url(#fxg)" stroke="rgba(255,255,255,.18)" stroke-width="1" />
           <path class="bn" d="M64 82C92 92 130 100 172 112M50 96C60 100 70 100 80 94" />
           {items.filter((i) => i.data.view === 'side').map((i) => (
-            <g class="hs" data-id={i.id}>
+            <g class="hs" data-id={i.id} role="button" tabindex="0" aria-label={i.data.title}>
               <circle class="ring" cx={i.data.spot![0]} cy={i.data.spot![1]} r="11" />
               <circle class="core" cx={i.data.spot![0]} cy={i.data.spot![1]} r="4" />
             </g>
@@ -46,7 +47,7 @@ const first = items[0];
           {i.data.plain && <p class="plain">{i.data.plain}</p>}
           <p class="sym"><b>Şikayet:</b> {i.data.symptom}</p>
           <p class="sum">{i.data.summary}</p>
-          <a class="more" href={`/tedaviler/${i.id}/`}>Ayrıntılı bilgi <Icon name="arrow" /></a>
+          <a class="more" aria-label={i.data.title + ' hakkında ayrıntılı bilgi'} href={sitePath(`/tedaviler/${i.id}/`)}>Ayrıntılı bilgi <Icon name="arrow" /></a>
         </article>
       ))}
     </div>
@@ -71,17 +72,18 @@ const first = items[0];
   .stage::after { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px); background-size: 32px 32px; z-index: -1; mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%); }
   .views { display: grid; grid-template-columns: 0.42fr 1fr; gap: 16px; align-items: end; }
   .view { margin: 0; text-align: center; }
-  .view svg { width: 100%; height: auto; overflow: visible; }
+  .view svg { width: 100%; height: clamp(142px, 26vh, 290px); overflow: visible; }
   .view.top svg { max-height: 360px; margin-inline: auto; }
   figcaption { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--on-dark-mute); margin-top: 10px; }
   .bn { fill: none; stroke: rgba(255, 255, 255, 0.14); stroke-width: 2; stroke-linecap: round; }
+  .hs:focus-visible .core { stroke: white; stroke-width: 2; }
   .hs { cursor: pointer; }
   .hs .ring { fill: rgba(255, 90, 60, 0.18); stroke: var(--acc); stroke-width: 1; transform-box: fill-box; transform-origin: center; animation: pulse 2.4s var(--ease) infinite; }
   .hs .core { fill: #fff; transition: fill 0.3s, r 0.3s; }
   .hs:hover .core, .hs.on .core { fill: var(--acc); }
   .hs.on .ring { fill: rgba(255, 90, 60, 0.45); animation-duration: 1.4s; }
   @keyframes pulse { 0% { transform: scale(0.6); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
-  .detail { margin-top: 28px; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 24px; min-height: 230px; }
+  .detail { margin-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 16px; }
   .dcard { animation: rise 0.6s var(--ease); }
   @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
   .reg { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--acc); margin-bottom: 10px; }
@@ -96,7 +98,8 @@ const first = items[0];
   .list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
   .list li { border-bottom: 1px solid var(--line); }
   .list button { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 44px 1fr 24px; align-items: center; gap: 12px; padding: 18px 8px; cursor: pointer; position: relative; border-radius: 12px; transition: background 0.3s, padding 0.4s var(--ease); }
-  .list button:hover, .list button[aria-pressed='true'] { background: #fff; padding-left: 18px; }
+  .list button:hover { background: #fff; }
+  .list button[aria-pressed='true'] { background: #fff; box-shadow: inset 4px 0 var(--acc); padding-left: 18px; }
   .list .n { font: 400 15px/1 var(--f-display); color: var(--mute); font-variant-numeric: tabular-nums; }
   .list b { display: block; font: 500 clamp(18px, 1.5vw, 21px)/1.25 var(--f-display); letter-spacing: -0.01em; }
   .list small { color: var(--mute); font-size: 13.5px; }
@@ -104,6 +107,13 @@ const first = items[0];
   .list button:hover > :global(svg), .list button[aria-pressed='true'] > :global(svg) { opacity: 1; transform: none; }
   .list button[aria-pressed='true'] .n { color: var(--acc-ink); }
   .list button:focus-visible { outline: 3px solid var(--sky); }
+  @media (max-height: 860px) {
+    .stage { padding: 20px; }
+    .view svg { height: 155px; }
+    .dcard h3 { font-size: 28px; }
+    .detail { font-size: 16px; }
+  }
+  @media (max-height: 700px) { .stage { position: relative; top: 0; } }
   @media (max-width: 960px) {
     .fx { grid-template-columns: 1fr; }
     .stage { position: relative; top: 0; }
@@ -115,19 +125,36 @@ const first = items[0];
   import { onLoad } from '../scripts/onload';
   function initFx() {
     document.querySelectorAll<HTMLElement>('[data-fx]').forEach((root) => {
-      const select = (id: string, scroll = false) => {
+      const stage = root.querySelector<HTMLElement>('.stage')!;
+      const select = (id: string, userAction = false) => {
         root.querySelectorAll<HTMLElement>('[data-card]').forEach((c) => (c.hidden = c.dataset.card !== id));
-        root.querySelectorAll<SVGGElement>('.hs').forEach((h) => h.classList.toggle('on', h.dataset.id === id));
+        root.querySelectorAll<SVGGElement>('.hs').forEach((h) => {
+          h.classList.toggle('on', h.dataset.id === id);
+          h.setAttribute('aria-pressed', String(h.dataset.id === id));
+        });
         root.querySelectorAll<HTMLButtonElement>('.list button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
-        if (scroll && window.innerWidth <= 960) root.querySelector('.stage')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (!userAction) return;
+        const url = new URL(location.href);
+        url.searchParams.set('sikayet', id);
+        history.replaceState(history.state, '', url);
+        const rect = stage.getBoundingClientRect();
+        if (rect.top < 90 || rect.bottom > innerHeight) stage.scrollIntoView({ block: 'start' });
       };
       root.querySelectorAll<HTMLButtonElement>('.list button').forEach((b) => {
         b.addEventListener('click', () => select(b.dataset.id!, true));
-        b.addEventListener('mouseenter', () => { if (matchMedia('(hover:hover)').matches) select(b.dataset.id!); });
       });
-      root.querySelectorAll<SVGGElement>('.hs').forEach((h) => h.addEventListener('click', () => select(h.dataset.id!)));
-      const firstOn = root.querySelector<HTMLButtonElement>('.list button[aria-pressed="true"]');
-      if (firstOn) select(firstOn.dataset.id!);
+      root.querySelectorAll<SVGGElement>('.hs').forEach((h) => {
+        h.addEventListener('click', () => select(h.dataset.id!, true));
+        h.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            select(h.dataset.id!, true);
+          }
+        });
+      });
+      const requested = new URLSearchParams(location.search).get('sikayet');
+      const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('.list button'));
+      select((buttons.find(b => b.dataset.id === requested) ?? buttons[0]).dataset.id!);
     });
   }
   onLoad(initFx);

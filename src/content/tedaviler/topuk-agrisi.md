@@ -6,7 +6,7 @@ region: Arka ayak
 symptom: Özellikle sabah ilk adımlarda topukta batma.
 summary: Çoğu hasta germe egzersizleri ve tabanlıkla takip edilir; cerrahi seyrek olarak gerekir.
 view: side
-spot: [44, 122]
+spot: [47, 116]
 order: 5
 ---
 

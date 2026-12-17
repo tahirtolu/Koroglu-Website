@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../config/url';
 import '@fontsource-variable/fraunces/opsz.css';
 import '@fontsource-variable/fraunces/opsz-italic.css';
 import '@fontsource-variable/manrope';
@@ -23,7 +24,7 @@ const jsonLd = {
   name: d.name,
   medicalSpecialty: 'Orthopedic',
   description,
-  url: Astro.site?.toString(),
+  url: new URL(sitePath('/'), Astro.site).href,
   affiliation: { '@type': 'Hospital', name: d.institution, address: { '@type': 'PostalAddress', addressLocality: d.city, addressCountry: 'TR' } },
   sameAs: [d.avesis, d.orcid],
 };
@@ -36,7 +37,7 @@ const jsonLd = {
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href={sitePath('/favicon.svg')} type="image/svg+xml" />
     <meta name="theme-color" content="#0a1424" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="tr_TR" />
@@ -53,11 +54,11 @@ const jsonLd = {
       <g id="toes"><ellipse cx="36" cy="46" rx="14" ry="18"/><ellipse cx="60" cy="38" rx="8.5" ry="10"/><ellipse cx="76" cy="42" rx="7.5" ry="9"/><ellipse cx="89" cy="51" rx="6.5" ry="8"/><ellipse cx="99" cy="63" rx="5.5" ry="7"/></g>
       <path id="side" d="M48 0L76 0C76 30 78 58 84 72C100 84 130 92 160 100C178 104 192 110 192 118C192 124 186 127 178 127C150 127 136 117 112 117C90 117 80 127 60 127C40 127 27 120 25 106C23 92 33 80 43 70C46 48 46 24 48 0Z"/>
     </defs></svg>
-    {site.showPlaceholders && <div class="draft-bar" transition:persist>Taslak sürüm. Sarı, kesikli çerçeveli alanlar hekimle teyit edilecek bilgilerdir.<button type="button" aria-label="Kapat" onclick="this.parentElement.remove()">×</button></div>}
     <Header overDark={overDark} />
     <main>
       <slot />
     </main>
+    {site.showPlaceholders && <div class="draft-bar" transition:persist>Taslak sürüm. Sarı, kesikli çerçeveli alanlar hekimle teyit edilecek bilgilerdir.<button type="button" aria-label="Kapat" onclick="this.parentElement.remove()">×</button></div>}
     <Footer />
   </body>
 </html>

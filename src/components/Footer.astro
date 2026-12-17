@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../config/url';
 import { site } from '../config/site';
 const d = site.doctor;
 const year = new Date().getFullYear();
@@ -7,7 +8,7 @@ const year = new Date().getFullYear();
   <div class="wrap">
     <div class="top">
       <p class="big">Ayak ve ayak bileği sağlığınız için <em>bir muayene</em> ile başlayın.</p>
-      <a class="btn primary" href="/#randevu">Randevu bilgisi</a>
+      <a class="btn primary" href={sitePath('/iletisim/#randevu')}>Randevu bilgisi</a>
     </div>
     <div class="cols">
       <div>
@@ -15,10 +16,11 @@ const year = new Date().getFullYear();
         <p>{d.specialty}<br />{d.institution}, {d.city}</p>
       </div>
       <nav aria-label="Alt menü">
-        <a href="/tedaviler/">Tedaviler</a>
-        <a href="/laboratuvar/">Yürüme analizi laboratuvarı</a>
-        <a href="/#hakkinda">Hakkında</a>
-        <a href="/#iletisim">İletişim</a>
+        <a href={sitePath('/tedaviler/')}>Tedaviler</a>
+        <a href={sitePath('/laboratuvar/')}>Yürüme analizi laboratuvarı</a>
+        <a href={sitePath('/hakkinda/')}>Hakkında</a>
+        <a href={sitePath('/sorular/')}>Sorular</a>
+        <a href={sitePath('/iletisim/')}>İletişim</a>
       </nav>
       <nav aria-label="Akademik bağlantılar">
         <a href={d.avesis} target="_blank" rel="noopener">AVESİS</a>

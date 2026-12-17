@@ -6,7 +6,7 @@ region: Ön ayak
 symptom: Bükülü kalan parmaklarda nasır ve ayakkabıya sürtünme.
 summary: Esnek durumlarda koruyucu yöntemler, sertleşmiş durumlarda düzeltici ameliyatlar değerlendirilir.
 view: side
-spot: [182, 112]
+spot: [178, 115]
 order: 3
 ---
 

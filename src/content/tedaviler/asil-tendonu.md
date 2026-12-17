@@ -6,7 +6,7 @@ region: Arka ayak
 symptom: Topuğun arkasında ağrı, şişlik veya ani bir kopma hissi.
 summary: Egzersiz ve ortez ile başlanır; tendon yırtıklarında onarım gerekebilir.
 view: side
-spot: [42, 62]
+spot: [49, 62]
 order: 4
 ---
 

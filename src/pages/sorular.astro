@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+---
+<Base title="Sık sorulan sorular">
+  <section id="sss" class="section">
+    <div class="wrap faq-wrap">
+      <div>
+        <span class="eyebrow" data-reveal>Sık sorulan sorular</span>
+        <h1 data-split style="margin-top:18px">Muayene öncesi <em>merak edilenler</em></h1>
+      </div>
+      <Faq />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .faq-wrap { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 96px); }
+  @media (max-width: 900px) { .faq-wrap { grid-template-columns: 1fr; } }
+</style>

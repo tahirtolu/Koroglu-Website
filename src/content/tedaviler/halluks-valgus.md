@@ -6,7 +6,7 @@ region: Ön ayak
 symptom: Başparmak kenarında çıkıntı, ayakkabının vurması ve kızarıklık.
 summary: Uygun ayakkabı ve destekler ilk seçenektir; ağrı sürüyorsa düzeltme ameliyatı değerlendirilebilir.
 view: top
-spot: [24, 104]
+spot: [31, 104]
 order: 1
 ---
 

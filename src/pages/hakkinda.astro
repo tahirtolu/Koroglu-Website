@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Ph from '../components/Ph.astro';
+import { site } from '../config/site';
+const d = site.doctor;
+---
+<Base title="Hakkında">
+  <section id="hakkinda" class="section paper2">
+    <div class="wrap about">
+      <div>
+        <span class="eyebrow" data-reveal>Hakkında</span>
+        <h1 data-split style="margin-top:18px">{d.name}</h1>
+        <p class="statement" data-reveal>{d.institution} {d.specialty} alanında görev yapmaktadır. Klinik çalışmalarının ağırlığını <em>ayak ve ayak bileği cerrahisi</em> oluşturur.</p>
+        <p class="mute" data-reveal>El ve el bileği cerrahisi, travma ve replantasyon konularında da çalışmaları bulunmaktadır. Kurucusu olduğu yürüme ve hareket analizi laboratuvarında, ayak ve yürüme sorunlarının ölçüme dayalı değerlendirilmesi üzerine çalışmaktadır.</p>
+        <div class="btns" data-reveal>
+          <a class="btn ghost sm" href={d.avesis} target="_blank" rel="noopener"><Icon name="book" /> Yayınlar (AVESİS)</a>
+          <a class="btn ghost sm" href={d.orcid} target="_blank" rel="noopener"><Icon name="globe" /> ORCID</a>
+        </div>
+      </div>
+      <div>
+        <ol class="tl" data-reveal>
+          <li><span class="yr">2006–2012</span><div><b>Tıp eğitimi</b><span>Atatürk Üniversitesi Tıp Fakültesi</span></div></li>
+          <li><span class="yr">2013–2018</span><div><b>Ortopedi ve travmatoloji uzmanlığı</b><span>İnönü Üniversitesi · Uzmanlık tezi: el bileği artroskopisi</span></div></li>
+          {(d.associateProfessorship || site.showPlaceholders) && (
+            <li><span class="yr">{d.associateProfessorship ? d.associateProfessorship.split(',')[0] : <span class="ph">Yıl</span>}</span><div><b>Doçentlik</b><span><Ph value={d.associateProfessorship} label="Doçentlik yılı ve alanı" /></span></div></li>
+          )}
+          <li><span class="yr">Bugün</span><div><b>Öğretim üyesi</b><span>{d.institution}</span></div></li>
+        </ol>
+        <dl class="facts" data-reveal>
+          <div><dt>Yabancı dil</dt><dd>{d.languages}</dd></div>
+          <div><dt>Üyelikler</dt><dd><Ph value={d.memberships} label="Bilimsel dernek üyelikleri" /></dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .about { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(40px, 7vw, 120px); }
+  .statement { font: 300 clamp(22px, 2.2vw, 30px)/1.35 var(--f-display); letter-spacing: -0.015em; margin: 28px 0 20px; }
+  .statement em { color: var(--acc-ink); }
+  .about .btns { margin-top: 28px; }
+  .tl { list-style: none; margin: 0 0 32px; padding: 0; position: relative; }
+  .tl::before { content: ''; position: absolute; left: 7px; top: 10px; bottom: 10px; width: 2px; background: linear-gradient(var(--acc), rgba(255, 90, 60, 0.1)); }
+  .tl li { position: relative; padding: 0 0 28px 40px; display: grid; gap: 4px; }
+  .tl li::before { content: ''; position: absolute; left: 0; top: 6px; width: 16px; height: 16px; border-radius: 50%; background: var(--paper-2); border: 3px solid var(--acc); }
+  .tl .yr { font: 600 13px/1 var(--f-body); letter-spacing: 0.08em; color: var(--acc-ink); }
+  .tl b { display: block; font: 500 21px/1.3 var(--f-display); }
+  .tl span span { color: var(--mute); }
+  .tl li div > span { color: var(--mute); }
+  .facts { display: grid; gap: 0; margin: 0; border-top: 1px solid var(--line); }
+  .facts div { display: grid; grid-template-columns: 140px 1fr; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .facts dt { font-weight: 700; font-size: 14px; color: var(--mute); }
+  .facts dd { margin: 0; }
+  @media (max-width: 900px) { .about { grid-template-columns: 1fr; } }
+</style>

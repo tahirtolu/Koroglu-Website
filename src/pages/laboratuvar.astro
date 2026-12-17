@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../config/url';
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
@@ -33,7 +34,7 @@ const fan = (x: number, y: number) => {
   <section class="lhero dark">
     <div class="photo" aria-hidden="true"><Image src={labSalon} alt="" widths={[800, 1400]} sizes="100vw" loading="eager" /></div>
     <div class="wrap lh-in">
-      <a class="crumb" href="/" data-reveal><Icon name="back" /> Ana sayfa</a>
+      <a class="crumb" href={sitePath('/')} data-reveal><Icon name="back" /> Ana sayfa</a>
       <span class="eyebrow" data-reveal>Laboratuvar{lab.founded && ` · ${lab.founded}`}</span>
       <h1 data-split>Yürüme ve <em>hareket</em> analizi laboratuvarı</h1>
       <p class="lead" data-reveal>Yürüyüşünüz özel kameralar ve ölçüm platformlarıyla kaydedilir. Hekiminiz, muayenede tek başına görülemeyen ayrıntıları bu kayıtlarla değerlendirerek tedavinizi planlayabilir.</p>
@@ -188,7 +189,7 @@ const fan = (x: number, y: number) => {
           <h2>Yürüme analizi için <em>başvuru</em></h2>
           <p class="lead">Analiz, ortopedi polikliniğindeki muayeneden sonra hekim yönlendirmesiyle yapılır.</p>
         </div>
-        <a class="btn primary on-dark" href="/#randevu">Randevu bilgisi <Icon name="arrow" /></a>
+        <a class="btn primary on-dark" href={sitePath('/iletisim/#randevu')}>Randevu bilgisi <Icon name="arrow" /></a>
       </div>
     </div>
   </section>

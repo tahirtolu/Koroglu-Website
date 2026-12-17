@@ -6,7 +6,7 @@ region: Ayak yapısı
 symptom: Çabuk yorulan ayaklar, ayak tabanında veya bacakta ağrı.
 summary: Tabanlık ve egzersizler çoğu zaman yeterlidir; gerektiğinde yürüme analizi yapılır.
 view: side
-spot: [112, 124]
+spot: [107, 111]
 order: 7
 ---
 
